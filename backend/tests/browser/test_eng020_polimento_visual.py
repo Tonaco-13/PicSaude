@@ -178,8 +178,15 @@ def test_p2_nenhum_placeholder_corta_no_palco(page: Page, app_demo):
                 const ctx = document.createElement('canvas').getContext('2d');
                 ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
                 const texto = ctx.measureText(el.placeholder || '').width;
-                const util = el.clientWidth
-                           - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+                // ENG-030: largura útil pela CAIXA DE BORDA, nunca por
+                // clientWidth. No Chromium 159 (Playwright 1.65) o clientWidth
+                // de <input> passou a vir já sem o padding — descontá-lo de
+                // novo media 30px úteis num campo que tem 62px. O rect é a
+                // caixa de borda em qualquer versão; tirando padding e borda
+                // sobra o que o texto tem de fato.
+                const util = el.getBoundingClientRect().width
+                           - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+                           - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
                 return { campo: el.id || el.className, ph: el.placeholder,
                          texto: Math.round(texto), util: Math.round(util) };
             };

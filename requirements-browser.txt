@@ -12,6 +12,13 @@
 # ─────────────────────────────────────────────────────────────────────────────
 pytest-playwright>=0.5,<1
 
+# ENG-030 — o navegador é FIXADO por valor. O pytest-playwright deixava o
+# playwright solto; o 1.65.0 (Chromium 159, 09/11) mudou o clientWidth de
+# <input> e o nightly ficou vermelho sem nenhuma linha de código mudar.
+# Atualizar o navegador agora é um PR deliberado — e este arquivo está nos
+# paths do gates-browser.yml, então esse PR roda os smokes.
+playwright==1.65.3
+
 # G3 (DESENHO-TALAO-DIGITAL-SNCR.md §3) — leitura do PDF do receituário para
 # provar que o Nº SNCR + o selo honesto de stub chegam ao documento (não dá
 # pra achar por substring nos bytes crus: o ReportLab comprime o content
