@@ -138,16 +138,36 @@ for p in ("/health", "/health/db"):
 }
 
 endereco_principal() {
-  local a="${PICSAUDE_SITE_ADDRESS:-localhost}"
+  # endereco_principal [lista]: o PRIMEIRO endereço da lista (padrão: o .env).
+  local a="${1:-${PICSAUDE_SITE_ADDRESS:-localhost}}"
   a="${a%%,*}"; a="${a#"${a%%[![:space:]]*}"}"; a="${a%"${a##*[![:space:]]}"}"
   printf '%s\n' "$a"
 }
 
+enderecos() {
+  # enderecos [lista]: um endereço por linha (padrão: PICSAUDE_SITE_ADDRESS).
+  local a
+  tr ',' '\n' <<<"${1:-${PICSAUDE_SITE_ADDRESS:-localhost}}" | while IFS= read -r a; do
+    a="${a#"${a%%[![:space:]]*}"}"; a="${a%"${a##*[![:space:]]}"}"
+    [ -z "$a" ] || printf '%s\n' "$a"
+  done
+}
+
+host_de() {
+  # host_de <endereço>: só o nome (sem esquema, porta ou caminho).
+  local h="${1#http://}"; h="${h#https://}"; h="${h%%/*}"
+  case "$h" in \[*) ;; *:*) h="${h%:*}" ;; esac
+  printf '%s\n' "$h"
+}
+
 saude_borda() {
-  # Pela borda (Caddy) no próprio servidor. -k: aqui só confere o caminho;
-  # a validade do certificado é papel do vigia externo.
+  # saude_borda [endereço]: /health/db pela borda (Caddy), no próprio servidor.
+  # -k: aqui só confere o caminho; a validade do certificado é papel do vigia
+  # externo. ATENÇÃO: -k não salva um nome SEM certificado. Sem certificado o
+  # Caddy recusa o aperto de mão TLS e isto falha. Por isso o DNS do endereço
+  # tem de responder ANTES de o .env apontar para ele (ver aplicar-env.sh).
   local a esquema host porta
-  a="$(endereco_principal)"
+  a="${1:-$(endereco_principal)}"
   case "$a" in
     http://*)  esquema=http;  host="${a#http://}";  porta=80 ;;
     https://*) esquema=https; host="${a#https://}"; porta=443 ;;
@@ -158,6 +178,81 @@ saude_borda() {
   [ -n "$host" ] || host=localhost
   curl -fsS -k --max-time 10 --resolve "$host:$porta:127.0.0.1" \
        "$esquema://$host:$porta/health/db" >/dev/null 2>&1
+}
+
+# ── Endereço, DNS e .env aplicado ───────────────────────────────────────────
+# estado/env.ok = o último .env que FUNCIONOU (gravado por publicar.sh e por
+# aplicar-env.sh quando a saúde passa). Publicar, reset e voltar recusam um
+# .env editado e não aplicado: eles recriam contêineres e conferem a saúde pelo
+# PRIMEIRO endereço do .env. Um endereço novo sem DNS/certificado faria a
+# publicação falhar, e o retorno automático falhar junto.
+PICSAUDE_ENV_OK="$PICSAUDE_ESTADO/env.ok"
+
+env_aplicado() { [ ! -f "$PICSAUDE_ENV_OK" ] || cmp -s "$PICSAUDE_ENV_FILE" "$PICSAUDE_ENV_OK"; }
+
+exigir_env_aplicado() {
+  env_aplicado && return 0
+  alertar "$PICSAUDE_SCRIPT ABORTADO sem mudar nada: o .env foi editado e ainda não foi aplicado. Rode aplicar-env.sh (ou aplicar-env.sh --desfazer)."
+  return 1
+}
+
+guardar_env_ok() { install -m 600 "$PICSAUDE_ENV_FILE" "$PICSAUDE_ENV_OK"; }
+
+var_de_arquivo() {
+  # var_de_arquivo <arquivo-env> <VAR>: o valor de VAR naquele arquivo.
+  # shellcheck disable=SC1090
+  ( set -a; . "$1"; set +a; printf '%s' "${!2:-}" )
+}
+
+_host_local() {
+  case "$1" in
+    localhost|*.localhost|\[*|*:*) return 0 ;;
+    *[!0-9.]*) return 1 ;;
+    *) return 0 ;;   # IPv4 literal
+  esac
+}
+
+conferir_dns() {
+  # Cada nome de PICSAUDE_SITE_ADDRESS tem de apontar para ESTE servidor
+  # antes de o Caddy tentar o certificado: A = PICSAUDE_IP_PUBLICO, e nenhum
+  # AAAA apontando para outro lugar (o Let's Encrypt prefere IPv6).
+  local a host v4 v6 outros ruim=()
+  while IFS= read -r a; do
+    host="$(host_de "$a")"
+    _host_local "$host" && continue
+    if [ -z "${PICSAUDE_IP_PUBLICO:-}" ]; then
+      ruim+=("PICSAUDE_IP_PUBLICO vazio no .env (o IP público da máquina, do painel da Magalu); sem ele não confiro o DNS de $host")
+      continue
+    fi
+    v4="$(getent ahostsv4 "$host" 2>/dev/null | awk '{print $1}' | sort -u || true)"
+    v6="$(getent ahosts "$host" 2>/dev/null | awk '{print $1}' | grep ':' | grep -v '^::ffff:' | sort -u || true)"
+    if [ -z "$v4" ]; then
+      ruim+=("$host não resolve (o registro A ainda não existe ou não propagou)")
+      continue
+    fi
+    outros="$(grep -vxF "$PICSAUDE_IP_PUBLICO" <<<"$v4" | tr '\n' ' ' || true)"
+    [ -z "$outros" ] || ruim+=("$host aponta para ${outros% }, não para $PICSAUDE_IP_PUBLICO")
+    if [ -n "$v6" ] && { [ -z "${PICSAUDE_IP6_PUBLICO:-}" ] || grep -qvxF "$PICSAUDE_IP6_PUBLICO" <<<"$v6"; }; then
+      ruim+=("$host tem registro AAAA (IPv6) que não aponta para este servidor; o certificado falharia")
+    fi
+  done < <(enderecos)
+  [ ${#ruim[@]} -eq 0 ] && return 0
+  local r; for r in "${ruim[@]}"; do log "DNS: $r"; done
+  return 1
+}
+
+conferir_base_url() {
+  # Os QR Codes levam PICSAUDE_BASE_URL: ela tem de ser https:// e apontar
+  # para um nome que este Caddy serve.
+  local u="${PICSAUDE_BASE_URL:-}" h a
+  case "$u" in
+    https://*) ;;
+    *) log "PICSAUDE_BASE_URL tem de começar com https:// (está: '${u}')"; return 1 ;;
+  esac
+  h="$(host_de "$u")"
+  while IFS= read -r a; do [ "$(host_de "$a")" = "$h" ] && return 0; done < <(enderecos)
+  log "PICSAUDE_BASE_URL aponta para $h, que não está em PICSAUDE_SITE_ADDRESS; os QR Codes levariam a outro lugar"
+  return 1
 }
 
 esperar_saude() {

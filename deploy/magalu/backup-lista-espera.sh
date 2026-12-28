@@ -10,7 +10,7 @@
 # · Criptografado no servidor com a chave PÚBLICA age. O servidor não tem a
 #   chave privada: nem quem o invadir abre os backups antigos.
 # · Guardado fora do servidor, no armazenamento de objetos da Magalu Cloud
-#   (região br-se1 ou br-ne1, no Brasil), via rclone.
+#   (região br-se1, no Brasil, outra região que a da máquina, br-ne1), via rclone.
 # · O arquivo em texto claro nunca toca o disco: o dump vai direto pelo pipe
 #   para o age.
 # ─────────────────────────────────────────────────────────────────────────────

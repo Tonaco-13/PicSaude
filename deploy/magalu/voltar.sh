@@ -16,6 +16,7 @@ PICSAUDE_SCRIPT=voltar
 
 carregar_env
 com_trava
+exigir_env_aplicado || exit 1
 
 atual="$(imagem_atual || true)"
 if [ $# -ge 1 ]; then

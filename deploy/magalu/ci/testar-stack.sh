@@ -147,6 +147,8 @@ grep -q "sem-tabela (aceitável: primeira publicação" "$PICSAUDE_HOME/pub-a.tx
 grep -q "lista de espera criada pela primeira migração: 0:-" "$PICSAUDE_HOME/pub-a.txt" \
   || falha "depois da 1ª migração a lista deveria existir e estar vazia"
 ok "caso 'sem-tabela' ACEITO só aqui: primeira publicação, antes da 1ª migração"
+cmp -s "$PICSAUDE_HOME/.env" "$PICSAUDE_HOME/estado/env.ok" || falha "a 1ª publicação não gravou estado/env.ok"
+ok "1ª publicação gravou o .env que funcionou (estado/env.ok)"
 [ "$(alembic_ver)" = "$HEAD_A" ] || falha "alembic depois de A: $(alembic_ver)"
 ok "A no ar; alembic em $HEAD_A; /health e /health/db 200 por dentro e pela borda HTTPS"
 
@@ -409,6 +411,87 @@ ok "Docker reiniciado: os três contêineres voltaram sozinhos (restart: unless-
 mesma_lista "$F0" "reinício do Docker"
 
 # ════════════════════════════════════════════════════════════════════════════
+passo "Virada do endereço: .env não aplicado bloqueia; aplicar-env.sh troca; guardas; --desfazer"
+ENVF="$PICSAUDE_HOME/.env"; ENV_OK="$PICSAUDE_HOME/estado/env.ok"
+cp "$ENVF" "$PICSAUDE_HOME/env.original"
+troca_env() {
+  python3 - "$ENVF" "$1" "$2" <<'PY'
+import re, sys
+p, k, v = sys.argv[1:]
+s = open(p).read()
+linha = f'{k}="{v}"'
+if re.search(rf"^{k}=", s, re.M):
+    s = re.sub(rf"^{k}=.*$", lambda m: linha, s, flags=re.M)
+else:
+    s += linha + "\n"
+open(p, "w").write(s)
+PY
+}
+caddy_marca() { docker inspect -f '{{.Id}}' picsaude-caddy-1; }
+borda_em() { curl -sS -k --max-time 20 -o /dev/null -w '%{http_code}' --resolve "$1:443:127.0.0.1" "https://$1$2"; }
+aplicar_deve_abortar() {
+  # aplicar_deve_abortar <trecho-da-mensagem>
+  local saida="$PICSAUDE_HOME/aplicar.txt" rc c_antes ok_antes
+  c_antes="$(caddy_marca)"; ok_antes="$(sha256sum < "$ENV_OK")"
+  set +e; "$S/aplicar-env.sh" > "$saida" 2>&1; rc=$?; set -e
+  [ "$rc" -ne 0 ] || { cat "$saida"; falha "aplicar-env.sh deveria abortar ($1)"; }
+  grep -qF "$1" "$saida" || { cat "$saida"; falha "aplicar-env.sh abortou sem a mensagem: $1"; }
+  [ "$(caddy_marca)" = "$c_antes" ] || falha "aplicar-env.sh recriou o caddy antes de abortar"
+  [ "$(sha256sum < "$ENV_OK")" = "$ok_antes" ] || falha "aplicar-env.sh mexeu em estado/env.ok ao abortar"
+  ok "aplicar-env.sh abortou sem mudar nada: $1"
+}
+
+psql_db "CREATE TABLE public.ci_marcador3 (x int)" >/dev/null
+troca_env PICSAUDE_SITE_ADDRESS "localhost, virada.localhost"
+troca_env PICSAUDE_BASE_URL "https://virada.localhost"
+MSG_ENV="o .env foi editado e ainda não foi aplicado"
+deve_abortar "$MSG_ENV" reset-demo.sh
+deve_abortar "$MSG_ENV" publicar.sh picsaude-ci:b
+deve_abortar "$MSG_ENV" voltar.sh picsaude-ci:b
+set +e; "$S/vigia.sh" > "$PICSAUDE_HOME/vigia-env.txt" 2>&1; rc=$?; set -e
+[ "$rc" -ne 0 ] && grep -q "editado e não aplicado" "$PICSAUDE_HOME/vigia-env.txt" || { cat "$PICSAUDE_HOME/vigia-env.txt"; falha "vigia não acusou o .env não aplicado"; }
+grep -q "site fora" "$PICSAUDE_HOME/vigia-env.txt" && falha "vigia confundiu .env não aplicado com site fora"
+ok "vigia acusa o .env não aplicado (e não o confunde com site fora)"
+
+c_antes="$(caddy_marca)"
+"$S/aplicar-env.sh" || falha "aplicar-env.sh com endereço novo"
+[ "$(caddy_marca)" != "$c_antes" ] || falha "o caddy não foi recriado com o endereço novo"
+[ "$(borda_em virada.localhost /health/db)" = 200 ] || falha "virada.localhost sem HTTPS"
+[ "$(borda_em localhost /health/db)" = 200 ] || falha "localhost parou de responder"
+cmp -s "$ENVF" "$ENV_OK" || falha "estado/env.ok não foi atualizado"
+curl -sS -k --resolve virada.localhost:443:127.0.0.1 -o "$PICSAUDE_HOME/qr2.png" \
+  https://virada.localhost/prescricoes/DEMO-FILA-0001/qr
+qr="$(zbarimg --raw -q "$PICSAUDE_HOME/qr2.png")"
+[ "$qr" = "https://virada.localhost/public/prescricoes/DEMO-FILA-0001" ] || falha "QR depois da virada: $qr"
+tabela_existe ci_marcador3 || falha "aplicar-env.sh resetou o banco"
+"$S/vigia.sh" || falha "vigia depois de aplicar"
+ok "aplicar-env.sh: caddy e web recriados, HTTPS nos dois nomes, QR Code no endereço novo, banco intacto"
+mesma_lista "$F0" "aplicar-env.sh"
+
+troca_env PICSAUDE_SITE_ADDRESS "localhost, virada.localhost, nao-existe.picsaude-ci.invalid"
+troca_env PICSAUDE_IP_PUBLICO "203.0.113.10"
+aplicar_deve_abortar "nao-existe.picsaude-ci.invalid não resolve"
+troca_env PICSAUDE_SITE_ADDRESS "localhost, virada.localhost"
+troca_env PICSAUDE_BASE_URL "https://outro.localhost"
+aplicar_deve_abortar "não está em PICSAUDE_SITE_ADDRESS"
+troca_env PICSAUDE_BASE_URL "https://virada.localhost"
+troca_env POSTGRES_PASSWORD "outra-senha-qualquer"
+aplicar_deve_abortar "POSTGRES_PASSWORD mudou"
+
+"$S/aplicar-env.sh" --desfazer || falha "aplicar-env.sh --desfazer"
+cmp -s "$ENVF" "$ENV_OK" || falha "--desfazer não devolveu o último .env que funcionou"
+grep -q "outra-senha-qualquer" "$PICSAUDE_HOME/estado/env.desfeito" || falha "--desfazer não guardou o .env editado"
+ok "--desfazer: voltou ao último .env que funcionou e guardou o editado"
+
+cp "$PICSAUDE_HOME/env.original" "$ENVF"; chmod 600 "$ENVF"
+"$S/aplicar-env.sh" || falha "aplicar-env.sh de volta ao endereço original"
+[ "$(borda_em localhost /health/db)" = 200 ] || falha "localhost sem HTTPS depois de voltar"
+[ "$(dc exec -T web printenv PICSAUDE_BASE_URL)" = "https://localhost" ] || falha "BASE_URL não voltou"
+ok "de volta ao endereço original pelo mesmo caminho"
+psql_db "DROP TABLE public.ci_marcador3" >/dev/null
+mesma_lista "$F0" "virada de endereço e volta"
+
+# ════════════════════════════════════════════════════════════════════════════
 passo "Backup criptografado da lista de espera + ensaio de restauração"
 # Servidor S3 local para o teste: o próprio rclone (`rclone serve s3`), no
 # papel do Object Storage da Magalu. (A imagem minio/minio saiu do Docker Hub.)
@@ -502,6 +585,18 @@ dc up -d web >/dev/null; esperar_saude
 "$S/vigia.sh" || falha "vigia depois da volta"
 grep -q "voltou ao normal" "$ALERTAS" || falha "vigia não avisou a volta"
 ok "web de volta → vigia avisou a volta"
+
+voltas() { grep -c "voltou ao normal" "$ALERTAS" || true; }
+v0="$(voltas)"
+set +e; PICSAUDE_VIGIA_MEM_CONTEINER_MAX=1 "$S/vigia.sh"; rc=$?; set -e
+[ "$rc" -ne 0 ] && grep -q "do limite de memória" "$ALERTAS" || falha "vigia não avisou contêiner perto do limite de memória"
+"$S/vigia.sh" || falha "vigia depois do teste de memória"
+[ "$(voltas)" -gt "$v0" ] || falha "vigia não avisou a volta depois da memória"
+ok "contêiner perto do limite de memória → aviso; normal → aviso de volta"
+set +e; PICSAUDE_VIGIA_MEM_LIVRE_MIN=101 "$S/vigia.sh"; rc=$?; set -e
+[ "$rc" -ne 0 ] && grep -q "memória do servidor quase no fim" "$ALERTAS" || falha "vigia não avisou memória do servidor"
+"$S/vigia.sh" || falha "vigia depois do teste de memória do servidor"
+ok "memória do servidor quase no fim → aviso"
 
 passo "Avisos recebidos (nenhum leva dado pessoal)"
 cat "$ALERTAS"

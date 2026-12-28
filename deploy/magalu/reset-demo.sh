@@ -19,6 +19,11 @@ carregar_env
 pingar "${PICSAUDE_PING_RESET_URL:-}" /start
 com_trava
 
+if ! exigir_env_aplicado; then
+  pingar "${PICSAUDE_PING_RESET_URL:-}" /fail
+  exit 1
+fi
+
 atual="$(imagem_atual || true)"
 if [ -z "$atual" ]; then
   pingar "${PICSAUDE_PING_RESET_URL:-}" /fail

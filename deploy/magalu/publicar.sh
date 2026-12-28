@@ -23,6 +23,16 @@ PICSAUDE_SCRIPT=publicar
 carregar_env
 com_trava
 
+# .env: ou é o mesmo que já funcionou (estado/env.ok), ou é a 1ª publicação.
+# Na 1ª, o nome do .env tem de responder no DNS ANTES: a saúde é conferida
+# pela borda HTTPS no primeiro endereço, e sem DNS não há certificado.
+if [ -f "$PICSAUDE_ENV_OK" ]; then
+  exigir_env_aplicado || exit 1
+else
+  conferir_base_url || morrer "PICSAUDE_BASE_URL inválida (ver log). Nada foi mudado."
+  conferir_dns || morrer "o DNS do endereço do .env ainda não aponta para este servidor (ver log). Nada foi mudado. docs/DEPLOY-MAGALU.md, seção 'Virada do domínio'."
+fi
+
 nova="$(resolver_ref "$1")" || morrer "não consegui obter a imagem $1"
 anterior="$(imagem_atual || true)"
 log "nova: $nova"
@@ -74,6 +84,7 @@ fi
 # A versão nova está no ar: o estado registra isso ANTES de qualquer outra
 # conferência, para nunca dizer uma coisa e rodar outra.
 gravar_estado "$nova" "$anterior"
+guardar_env_ok
 log "publicada: $nova"
 
 depois="$(impressao_lista_espera)"
