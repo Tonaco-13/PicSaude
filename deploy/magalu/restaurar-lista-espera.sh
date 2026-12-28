@@ -22,6 +22,9 @@ modo="${1:-}"; escolhido="${2:-}"
 case "$modo" in --verificar|--aplicar) ;; *) echo "uso: $0 --verificar|--aplicar [arquivo.age]" >&2; exit 2 ;; esac
 
 carregar_env
+# Rede ruim vira falha rápida (e aviso), nunca um processo pendurado.
+export RCLONE_CONTIMEOUT="${RCLONE_CONTIMEOUT:-15s}" RCLONE_TIMEOUT="${RCLONE_TIMEOUT:-120s}" \
+       RCLONE_RETRIES="${RCLONE_RETRIES:-3}" RCLONE_LOW_LEVEL_RETRIES="${RCLONE_LOW_LEVEL_RETRIES:-3}"  # RCLONE_TIMEOUTS
 command -v age >/dev/null    || morrer "age não instalado"
 command -v rclone >/dev/null || morrer "rclone não instalado"
 

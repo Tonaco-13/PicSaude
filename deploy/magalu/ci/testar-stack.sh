@@ -418,7 +418,13 @@ rclone serve s3 --addr 127.0.0.1:9000 --auth-key ciminio,ciminio-segredo \
   "$PICSAUDE_HOME/s3" > "$PICSAUDE_HOME/s3.log" 2>&1 &
 S3_PID=$!
 trap 'kill $RECEPTOR_PID $S3_PID 2>/dev/null || true' EXIT
-for _ in $(seq 1 30); do rclone lsd s3teste: >/dev/null 2>&1 && break; sleep 1; done
+s3_ok=""
+for _ in $(seq 1 30); do
+  kill -0 "$S3_PID" 2>/dev/null || { cat "$PICSAUDE_HOME/s3.log"; falha "rclone serve s3 morreu"; }
+  rclone lsd s3teste: >/dev/null 2>&1 && { s3_ok=1; break; }
+  sleep 1
+done
+[ -n "$s3_ok" ] || { cat "$PICSAUDE_HOME/s3.log"; falha "servidor S3 de teste não respondeu"; }
 "$S/backup-lista-espera.sh" || falha "backup-lista-espera.sh"
 obj="$(rclone lsf --files-only s3teste:backup-lista/diario | tail -1)"
 [ -n "$obj" ] || falha "nenhum objeto no destino"

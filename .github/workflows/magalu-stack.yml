@@ -108,12 +108,27 @@ jobs:
 
   stack:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
-      - name: Ferramentas (age, rclone, zbar)
-        run: sudo apt-get update -q && sudo apt-get install -y -q age rclone zbar-tools
+      - name: Ferramentas (age, zbar, rclone fixado)
+        # O rclone do apt do runner é antigo (1.60) e não tem `rclone serve s3`
+        # (1.65+), que o teste usa no papel do Object Storage. Versão fixada,
+        # baixada da release oficial e conferida pelo SHA256SUMS da própria release.
+        env:
+          RCLONE_VERSAO: v1.69.1
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q age zbar-tools unzip
+          cd "$RUNNER_TEMP"
+          base="https://github.com/rclone/rclone/releases/download/${RCLONE_VERSAO}"
+          arq="rclone-${RCLONE_VERSAO}-linux-amd64.zip"
+          curl -fsSLO "$base/$arq"
+          curl -fsSL "$base/SHA256SUMS" -o SHA256SUMS
+          grep " ${arq}\$" SHA256SUMS | sha256sum -c -
+          unzip -q "$arq"
+          sudo install -m 755 "rclone-${RCLONE_VERSAO}-linux-amd64/rclone" /usr/local/bin/rclone
+          rclone version | head -1
       - name: Portas 80/443 livres no runner
         # Visto em 28/12: um runner com a 443 ocupada ("address already in
         # use") derrubou o teste antes de começar. Mostra quem ocupa e libera.

@@ -19,6 +19,9 @@ PICSAUDE_SCRIPT=backup
 . "$(dirname "$(readlink -f "$0")")/lib.sh"
 
 carregar_env
+# Rede ruim vira falha rápida (e aviso), nunca um processo pendurado.
+export RCLONE_CONTIMEOUT="${RCLONE_CONTIMEOUT:-15s}" RCLONE_TIMEOUT="${RCLONE_TIMEOUT:-120s}" \
+       RCLONE_RETRIES="${RCLONE_RETRIES:-3}" RCLONE_LOW_LEVEL_RETRIES="${RCLONE_LOW_LEVEL_RETRIES:-3}"  # RCLONE_TIMEOUTS
 pingar "${PICSAUDE_PING_BACKUP_URL:-}" /start
 
 falhar() { pingar "${PICSAUDE_PING_BACKUP_URL:-}" /fail; morrer "$*"; }
