@@ -37,7 +37,10 @@ fi
 dc_img "$nova" up -d db caddy
 
 antes="$(impressao_lista_espera)"
-log "lista de espera antes: $antes"
+# "sem-tabela" só é aceitável se ainda não há versão publicada (1ª migração).
+# "indisponivel" aborta sempre, antes do predeploy: nada foi mudado.
+if [ -z "$anterior" ]; then primeira=sim; else primeira=nao; fi
+exigir_lista_legivel "$antes" "$primeira" || exit 1
 
 falha=""
 log "predeploy (alembic upgrade head + seed_demo) com a imagem nova"

@@ -137,8 +137,13 @@ ok "compose recusa subir sem a imagem vinda do estado"
 
 # ════════════════════════════════════════════════════════════════════════════
 passo "Primeira publicação (imagem A)"
-"$S/publicar.sh" picsaude-ci:a || falha "publicar A"
+"$S/publicar.sh" picsaude-ci:a 2>&1 | tee "$PICSAUDE_HOME/pub-a.txt" || falha "publicar A"
 atual_e picsaude-ci:a
+grep -q "sem-tabela (aceitável: primeira publicação" "$PICSAUDE_HOME/pub-a.txt" \
+  || falha "a primeira publicação não reconheceu 'sem-tabela' como o caso aceitável"
+grep -q "lista de espera criada pela primeira migração: 0:-" "$PICSAUDE_HOME/pub-a.txt" \
+  || falha "depois da 1ª migração a lista deveria existir e estar vazia"
+ok "caso 'sem-tabela' ACEITO só aqui: primeira publicação, antes da 1ª migração"
 [ "$(alembic_ver)" = "$HEAD_A" ] || falha "alembic depois de A: $(alembic_ver)"
 ok "A no ar; alembic em $HEAD_A; /health e /health/db 200 por dentro e pela borda HTTPS"
 
@@ -294,6 +299,59 @@ tabela_existe ci_marcador2 || falha "uma guarda deixou o reset rodar"
 ok "DATABASE_URL vazia aborta (3); schema ≠ public aborta (4); nada foi dropado"
 mesma_lista "$F0" "guardas do reset"
 psql_db "DROP TABLE public.ci_marcador2" >/dev/null
+
+# ════════════════════════════════════════════════════════════════════════════
+# "sem-tabela" ≠ "indisponivel": com versão já publicada, os dois abortam
+# publicar, reset e voltar ANTES de mudar qualquer coisa.
+web_marca() { docker inspect -f '{{.Id}} {{.State.StartedAt}}' picsaude-web-1; }
+deve_abortar() {
+  # deve_abortar <trecho-da-mensagem> <script> [args…]
+  local msg="$1"; shift
+  local saida="$PICSAUDE_HOME/aborto.txt" rc web_antes
+  web_antes="$(web_marca)"
+  set +e; "$S/$1" "${@:2}" > "$saida" 2>&1; rc=$?; set -e
+  [ "$rc" -ne 0 ] || { cat "$saida"; falha "$1 ${*:2} deveria abortar"; }
+  grep -qF "$msg" "$saida" || { cat "$saida"; falha "$1 abortou, mas sem a mensagem esperada: $msg"; }
+  grep -q "predeploy (alembic" "$saida" && falha "$1 chegou a rodar o predeploy"
+  atual_e picsaude-ci:a
+  [ "$(alembic_ver)" = "$HEAD_A" ] || falha "$1 mexeu no alembic: $(alembic_ver)"
+  tabela_existe ci_marcador3 || falha "$1 resetou o schema public"
+  [ "$(web_marca)" = "$web_antes" ] || falha "$1 parou ou recriou o web"
+  ok "$1 ${*:2} abortou sem mudar nada (web, estado, alembic e public intactos)"
+}
+
+passo "Lista de espera ILEGÍVEL (lock preso → timeout) → publicar, reset e voltar abortam"
+psql_db "CREATE TABLE public.ci_marcador3 (x int)" >/dev/null
+docker exec -d picsaude-db-1 psql -U picsaude -d picsaude -c \
+  "BEGIN; LOCK TABLE lista_espera.inscricoes IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(900);"
+for _ in $(seq 1 20); do
+  [ "$(psql_db "SELECT count(*) FROM pg_locks l JOIN pg_class c ON c.oid = l.relation
+                WHERE c.relname = 'inscricoes' AND l.mode = 'AccessExclusiveLock' AND l.granted")" = 1 ] && break
+  sleep 1
+done
+export PICSAUDE_LISTA_TENTATIVAS=2 PICSAUDE_LISTA_TIMEOUT_MS=2000
+[ "$(impressao_lista_espera)" = indisponivel ] || falha "com o lock preso, a impressão deveria ser 'indisponivel'"
+ok "lock preso na tabela: a impressão sai 'indisponivel' (não 'sem-tabela')"
+MSG_ILEGIVEL="ABORTADO sem mudar nada: não consegui consultar a lista de espera"
+deve_abortar "$MSG_ILEGIVEL" reset-demo.sh
+deve_abortar "$MSG_ILEGIVEL" publicar.sh picsaude-ci:b
+deve_abortar "$MSG_ILEGIVEL" voltar.sh picsaude-ci:a
+unset PICSAUDE_LISTA_TENTATIVAS PICSAUDE_LISTA_TIMEOUT_MS
+psql_db "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
+         WHERE query LIKE '%pg_sleep(900)%' AND pid <> pg_backend_pid()" >/dev/null
+mesma_lista "$F0" "lock preso e solto"
+
+passo "Tabela da lista AUSENTE com versão já publicada → publicar, reset e voltar abortam"
+psql_db "ALTER TABLE lista_espera.inscricoes RENAME TO inscricoes_ci_escondida" >/dev/null
+[ "$(impressao_lista_espera)" = sem-tabela ] || falha "sem a tabela, a impressão deveria ser 'sem-tabela'"
+ok "tabela ausente: a impressão sai 'sem-tabela' (não 'indisponivel')"
+MSG_SEM_TABELA="NÃO EXISTE, mas já há versão publicada"
+deve_abortar "$MSG_SEM_TABELA" reset-demo.sh
+deve_abortar "$MSG_SEM_TABELA" publicar.sh picsaude-ci:b
+deve_abortar "$MSG_SEM_TABELA" voltar.sh picsaude-ci:a
+psql_db "ALTER TABLE lista_espera.inscricoes_ci_escondida RENAME TO inscricoes" >/dev/null
+psql_db "DROP TABLE public.ci_marcador3" >/dev/null
+mesma_lista "$F0" "tabela escondida e devolvida"
 
 # ════════════════════════════════════════════════════════════════════════════
 passo "Publicar B (migração M1)"

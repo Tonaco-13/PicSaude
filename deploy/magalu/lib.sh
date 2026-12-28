@@ -167,25 +167,41 @@ esperar_saude() {
 }
 
 # ── Lista de espera (dados REAIS) ───────────────────────────────────────────
-# Impressão digital: contagem + md5 do conteúdo (sem o id, que muda numa
-# restauração). Nenhum nome ou e-mail sai daqui; só a contagem e o hash.
+# impressao_lista_espera devolve UM de três resultados, nunca confundidos:
+#
+#   "N:hash"       a lista foi lida (contagem + md5 do conteúdo, sem o id, que
+#                  muda numa restauração; nenhum nome ou e-mail sai daqui);
+#   "sem-tabela"   a consulta FUNCIONOU e a tabela não existe. Só é aceitável
+#                  antes da primeira migração (primeira publicação);
+#   "indisponivel" a consulta NÃO funcionou (banco fora, lock, timeout…).
+#                  Aborta SEMPRE: publicar, reset e voltar não seguem.
+#
+# Duas consultas, não um CASE: o PostgreSQL analisa a subconsulta mesmo no
+# ramo não usado, e falharia com "relation does not exist" antes da 1ª
+# migração. Repete a CONSULTA (não só o pg_isready): na primeira subida o
+# PostgreSQL responde durante o initdb e reinicia logo depois. Cada consulta
+# tem statement_timeout: um lock preso vira "indisponivel", não um travamento.
+_psql_lista() {
+  dc exec -T -e PGOPTIONS="-c statement_timeout=${PICSAUDE_LISTA_TIMEOUT_MS:-10000}" db \
+    psql -U picsaude -d picsaude -AtX -v ON_ERROR_STOP=1 -c "$1" 2>/dev/null
+}
+
 impressao_lista_espera() {
-  # Duas consultas, não um CASE: o PostgreSQL analisa a subconsulta mesmo no
-  # ramo não usado, e falharia com "relation does not exist" antes da 1ª
-  # migração. Repete a CONSULTA (não só o pg_isready): na primeira subida o
-  # PostgreSQL responde durante o initdb e reinicia logo depois.
   local i existe saida
-  for ((i = 0; i < 30; i++)); do
-    if existe="$(dc exec -T db psql -U picsaude -d picsaude -AtX -v ON_ERROR_STOP=1 -c \
-          "SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'lista_espera' AND tablename = 'inscricoes')" 2>/dev/null)"; then
-      if [ "$existe" = f ]; then printf 'sem-tabela\n'; return 0; fi
-      if saida="$(dc exec -T db psql -U picsaude -d picsaude -AtX -v ON_ERROR_STOP=1 -c "
-            SELECT count(*) || ':' || coalesce(left(md5(string_agg(
-                     md5(nome) || md5(email) || md5(coalesce(origem, '∅')) || created_at::text,
-                     ',' ORDER BY nome, email, origem, created_at)), 16), '-')
-            FROM lista_espera.inscricoes" 2>/dev/null)" && [ -n "$saida" ]; then
-        printf '%s\n' "$saida"; return 0
-      fi
+  for ((i = 0; i < ${PICSAUDE_LISTA_TENTATIVAS:-30}; i++)); do
+    if existe="$(_psql_lista "SELECT EXISTS (SELECT 1 FROM pg_tables
+                   WHERE schemaname = 'lista_espera' AND tablename = 'inscricoes')")"; then
+      case "$existe" in
+        f) printf 'sem-tabela\n'; return 0 ;;
+        t)
+          if saida="$(_psql_lista "
+                SELECT count(*) || ':' || coalesce(left(md5(string_agg(
+                         md5(nome) || md5(email) || md5(coalesce(origem, '∅')) || created_at::text,
+                         ',' ORDER BY nome, email, origem, created_at)), 16), '-')
+                FROM lista_espera.inscricoes")" && [ -n "$saida" ]; then
+            printf '%s\n' "$saida"; return 0
+          fi ;;
+      esac
     fi
     sleep 2
   done
@@ -194,15 +210,39 @@ impressao_lista_espera() {
 
 contagem_de_impressao() { printf '%s\n' "${1%%:*}"; }
 
-conferir_lista_preservada() {
-  # conferir_lista_preservada <antes> <depois> <exata|nao-diminui>
-  local antes="$1" depois="$2" modo="$3"
-  case "$antes" in
-    sem-tabela) log "lista de espera: antes=$antes (primeira publicação) depois=$depois"; return 0 ;;
+exigir_lista_legivel() {
+  # exigir_lista_legivel <impressão> <primeira-publicação: sim|nao>
+  # Chamada ANTES de qualquer mudança. Falhou → nada foi tocado.
+  local imp="$1" primeira="$2"
+  case "$imp" in
     indisponivel)
-      alertar "não consegui ler a lista de espera ANTES de $PICSAUDE_SCRIPT; confira à mão (depois=$depois)"
+      alertar "$PICSAUDE_SCRIPT ABORTADO sem mudar nada: não consegui consultar a lista de espera (banco fora, lock ou timeout)."
+      return 1 ;;
+    sem-tabela)
+      if [ "$primeira" = sim ]; then
+        log "lista de espera: sem-tabela (aceitável: primeira publicação, antes da 1ª migração)"
+        return 0
+      fi
+      alertar "$PICSAUDE_SCRIPT ABORTADO sem mudar nada: a tabela lista_espera.inscricoes NÃO EXISTE, mas já há versão publicada. Confira o backup."
       return 1 ;;
   esac
+  log "lista de espera antes: $imp"
+}
+
+conferir_lista_preservada() {
+  # conferir_lista_preservada <antes> <depois> <exata|nao-diminui>
+  # Depois de uma mudança, a lista tem de ser LIDA (nunca sem-tabela nem
+  # indisponivel) e estar igual (exata) ou maior (nao-diminui).
+  local antes="$1" depois="$2" modo="$3"
+  case "$depois" in
+    indisponivel|sem-tabela)
+      alertar "LISTA DE ESPERA $depois DEPOIS de $PICSAUDE_SCRIPT (antes=$antes). Pare tudo e confira o backup."
+      return 1 ;;
+  esac
+  if [ "$antes" = sem-tabela ]; then
+    log "lista de espera criada pela primeira migração: $depois"
+    return 0
+  fi
   if [ "$modo" = exata ]; then
     if [ "$antes" != "$depois" ]; then
       alertar "LISTA DE ESPERA ALTERADA ($PICSAUDE_SCRIPT): antes=$antes depois=$depois. Pare tudo e confira o backup."
@@ -227,9 +267,11 @@ conferir_lista_preservada() {
 # ser "public").
 resetar_com_imagem() {
   local ref="$1" antes depois
-  antes="$(impressao_lista_espera)"
-  log "reset com a imagem $ref (lista de espera antes: $antes)"
   dc_img "$ref" up -d db
+  antes="$(impressao_lista_espera)"
+  # Reset só existe depois da primeira publicação: sem-tabela aqui é alarme.
+  exigir_lista_legivel "$antes" nao || return 1
+  log "reset com a imagem $ref"
   dc_img "$ref" stop web || true
   if ! dc_img "$ref" run --rm --no-TTY \
          -v "$PICSAUDE_SCRIPTS/guarda-reset.sh:/ops/guarda-reset.sh:ro" \

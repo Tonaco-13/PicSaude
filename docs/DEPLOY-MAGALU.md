@@ -177,6 +177,19 @@ Todo dia às **04:00 de Brasília** (timer `picsaude-reset`):
    dele: nunca `prod`, exige `DEMO_MODE`, confere as sentinelas);
 4. religa o `web`, confere a saúde e confere que a lista de espera saiu idêntica.
 
+**Antes de mudar qualquer coisa**, publicar, reset e voltar leem a lista de
+espera. A leitura dá um de três resultados, nunca confundidos:
+
+| Resultado | O que significa | O que acontece |
+|---|---|---|
+| `N:hash` | lista lida (contagem + impressão digital, sem dado pessoal) | segue; no fim confere que a lista ficou igual (reset/voltar) ou não diminuiu (publicar) |
+| `sem-tabela` | a consulta funcionou e a tabela **não existe** | só é aceito na **primeira publicação** (antes da 1ª migração). Com versão já publicada, **aborta sem mudar nada** e avisa |
+| `indisponivel` | a consulta **não funcionou** (banco fora, lock, timeout) | **aborta sempre, sem mudar nada**, e avisa |
+
+O CI testa os dois abortos: prende um lock na tabela e depois esconde a
+tabela. Nos dois casos, confere que `publicar`, `reset` e `voltar` param sem
+tocar no `web`, no estado, no alembic nem no schema `public`.
+
 Falha → aviso para você. Rodar na mão: `sudo systemctl start picsaude-reset`.
 Ver o resultado: `sudo journalctl -u picsaude-reset --since today`.
 
@@ -337,11 +350,16 @@ Para restringir também no ufw (não recomendado):
 3. **Foi depois de publicar?** → `voltar.sh` (seção 6).
 4. **Disco cheio?** `df -h /`. Limpe imagens velhas: `sudo docker image prune`
    (**nunca** `docker volume prune` nem `docker system prune --volumes`).
-5. **Banco com problema na demo?** → reset na mão:
+5. **Aviso "ABORTADO sem mudar nada"?** Publicar/reset/voltar se recusaram
+   porque não conseguiram ler a lista de espera, ou porque a tabela sumiu. O
+   site continua como estava. Confira o banco (`dc.sh ps`, `dc.sh logs db`).
+   Se a tabela sumiu, restaure do backup (seção 8.3) antes de qualquer outra
+   coisa.
+6. **Banco com problema na demo?** → reset na mão:
    `sudo systemctl start picsaude-reset` (não toca a lista de espera).
-6. **Servidor não responde nem ao SSH?** → painel da Magalu: reiniciar a
+7. **Servidor não responde nem ao SSH?** → painel da Magalu: reiniciar a
    máquina. Ao voltar, o `picsaude-subir.service` sobe tudo e o vigia confirma.
-7. **Nada resolve?** A Render continua ligada por 2 ou 3 dias depois da virada:
+8. **Nada resolve?** A Render continua ligada por 2 ou 3 dias depois da virada:
    voltar os registros `A`/`CNAME` do site no Registro.br para a Render devolve
    a demo antiga enquanto se investiga. Antes de voltar o DNS, rode a cópia da
    lista **no sentido contrário** (peça ao Engenheiro; não é o caminho normal).
