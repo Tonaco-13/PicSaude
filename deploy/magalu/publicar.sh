@@ -68,13 +68,15 @@ if [ -n "$falha" ]; then
   exit 1
 fi
 
+# A versão nova está no ar: o estado registra isso ANTES de qualquer outra
+# conferência, para nunca dizer uma coisa e rodar outra.
+gravar_estado "$nova" "$anterior"
+log "publicada: $nova"
+
 depois="$(impressao_lista_espera)"
 # O site ficou no ar durante o predeploy: alguém pode ter se inscrito.
 # Por isso aqui a régua é "não diminui", não "idêntica".
 conferir_lista_preservada "$antes" "$depois" nao-diminui || exit 1
-
-gravar_estado "$nova" "$anterior"
-log "publicada: $nova"
 
 # Limpeza: mantém só as imagens atual e anterior desta aplicação. Só para
 # imagens de registro: com PICSAUDE_PULL=0 (imagens locais, CI) não se apaga
