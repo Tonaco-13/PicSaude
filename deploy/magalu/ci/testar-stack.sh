@@ -62,12 +62,13 @@ POSTGRES_MAJOR="$POSTGRES_MAJOR"
 PICSAUDE_IMAGE="picsaude-ci"
 PICSAUDE_ALERTA_URL="http://127.0.0.1:8765/alerta"
 PICSAUDE_BACKUP_AGE_RECIPIENT="$AGE_PUB"
-PICSAUDE_BACKUP_DESTINO="minio:backup-lista/diario"
-RCLONE_CONFIG_MINIO_TYPE="s3"
-RCLONE_CONFIG_MINIO_PROVIDER="Minio"
-RCLONE_CONFIG_MINIO_ENDPOINT="http://127.0.0.1:9000"
-RCLONE_CONFIG_MINIO_ACCESS_KEY_ID="ciminio"
-RCLONE_CONFIG_MINIO_SECRET_ACCESS_KEY="ciminio-segredo"
+PICSAUDE_BACKUP_DESTINO="s3teste:backup-lista/diario"
+RCLONE_CONFIG_S3TESTE_TYPE="s3"
+RCLONE_CONFIG_S3TESTE_PROVIDER="Rclone"
+RCLONE_CONFIG_S3TESTE_ENDPOINT="http://127.0.0.1:9000"
+RCLONE_CONFIG_S3TESTE_ACCESS_KEY_ID="ciminio"
+RCLONE_CONFIG_S3TESTE_SECRET_ACCESS_KEY="ciminio-segredo"
+RCLONE_CONFIG_S3TESTE_FORCE_PATH_STYLE="true"
 EOF
 chmod 600 "$PICSAUDE_HOME/.env"
 umask 022
@@ -407,15 +408,19 @@ mesma_lista "$F0" "reinício do Docker"
 
 # ════════════════════════════════════════════════════════════════════════════
 passo "Backup criptografado da lista de espera + ensaio de restauração"
-docker run -d --name ci-minio -p 127.0.0.1:9000:9000 \
-  -e MINIO_ROOT_USER=ciminio -e MINIO_ROOT_PASSWORD=ciminio-segredo \
-  minio/minio server /data >/dev/null
-for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:9000/minio/health/ready >/dev/null 2>&1 && break; sleep 1; done
-rclone mkdir minio:backup-lista
+# Servidor S3 local para o teste: o próprio rclone (`rclone serve s3`), no
+# papel do Object Storage da Magalu. (A imagem minio/minio saiu do Docker Hub.)
+rclone version | head -1
+mkdir -p "$PICSAUDE_HOME/s3/backup-lista"
+rclone serve s3 --addr 127.0.0.1:9000 --auth-key ciminio,ciminio-segredo \
+  "$PICSAUDE_HOME/s3" > "$PICSAUDE_HOME/s3.log" 2>&1 &
+S3_PID=$!
+trap 'kill $RECEPTOR_PID $S3_PID 2>/dev/null || true' EXIT
+for _ in $(seq 1 30); do rclone lsd s3teste: >/dev/null 2>&1 && break; sleep 1; done
 "$S/backup-lista-espera.sh" || falha "backup-lista-espera.sh"
-obj="$(rclone lsf --files-only minio:backup-lista/diario | tail -1)"
+obj="$(rclone lsf --files-only s3teste:backup-lista/diario | tail -1)"
 [ -n "$obj" ] || falha "nenhum objeto no destino"
-rclone copyto "minio:backup-lista/diario/$obj" "$PICSAUDE_HOME/baixado.age"
+rclone copyto "s3teste:backup-lista/diario/$obj" "$PICSAUDE_HOME/baixado.age"
 head -c 64 "$PICSAUDE_HOME/baixado.age" | grep -q age-encryption.org || falha "objeto não está criptografado"
 if grep -a -q -e exemplo.invalid -e 'Pessoa Inventada' "$PICSAUDE_HOME/baixado.age"; then falha "texto claro no backup"; fi
 ok "backup no armazenamento de objetos ($obj), criptografado com age, sem texto claro"
