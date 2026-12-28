@@ -1,0 +1,119 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# PicSaúde: demo pública na Magalu Cloud (stg + DEMO_MODE)
+#
+# Não use este arquivo direto com `docker compose up`. Os scripts de
+# deploy/magalu/ (publicar.sh, voltar.sh, reset-demo.sh) escolhem a imagem,
+# rodam o predeploy e conferem a saúde. Instruções: docs/DEPLOY-MAGALU.md.
+#
+# O docker-compose.yml (SQLite, uso local) continua como estava.
+#
+# Portas: SÓ o caddy publica portas (80, 443 e 443/udp). `web` e `db` não têm
+# `ports:` e ficam só na rede interna. Isso importa porque as portas publicadas
+# pelo Docker passam por fora do ufw. O teste de CI
+# (deploy/magalu/ci/testar-stack.sh) falha se outro serviço ganhar `ports:`.
+#
+# ⚠️ O BANCO NÃO É DESCARTÁVEL. O schema `lista_espera` guarda nomes e e-mails
+# reais e sobrevive ao reset (o reset só dropa `public`). Nunca rode
+# `docker compose down -v` nem apague o volume `picsaude_pgdata`.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: picsaude
+
+x-logs: &logs
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  caddy:
+    image: caddy:${CADDY_VERSION:-2}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # Endereço do site. Pode ser um subdomínio provisório antes da virada
+      # (ex.: demo-magalu.picsaude.com.br) ou "picsaude.com.br, www.picsaude.com.br".
+      PICSAUDE_SITE_ADDRESS: "${PICSAUDE_SITE_ADDRESS:?defina PICSAUDE_SITE_ADDRESS no .env}"
+    volumes:
+      - ./deploy/magalu/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # certificados HTTPS (Let's Encrypt)
+      - caddy_config:/config
+    networks: [interna]
+    mem_limit: 128m
+    logging: *logs
+
+  web:
+    # A referência IMUTÁVEL da imagem (ghcr.io/...@sha256:...) vem de
+    # /opt/picsaude/estado/atual, escrita pelos scripts. Sem ela, compose recusa.
+    image: "${PICSAUDE_IMAGE_REF:?use deploy/magalu/publicar.sh - a imagem vem de /opt/picsaude/estado}"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Fixos neste arquivo, de propósito: este compose só serve à demo.
+      PICSAUDE_ENV: stg
+      PICSAUDE_DEMO_MODE: "true"
+      PICSAUDE_JWT_TTL_MIN: "480"
+      PICSAUDE_DECISAO_CLINICA: "true"
+      # Vêm do .env (que só existe no servidor, com permissão 600).
+      PICSAUDE_DEMO_ADMIN: ${PICSAUDE_DEMO_ADMIN:-false}
+      PICSAUDE_BASE_URL: "${PICSAUDE_BASE_URL:?defina PICSAUDE_BASE_URL no .env, com https}"
+      PICSAUDE_JWT_SECRET: "${PICSAUDE_JWT_SECRET:?defina PICSAUDE_JWT_SECRET no .env}"
+      # UUID v4 fixo: o reset apaga o banco, e um `.instance_id` que sobrevivesse
+      # no contêiner divergiria do banco (app/instance.py recusa o boot).
+      PICSAUDE_INSTANCE_ID: "${PICSAUDE_INSTANCE_ID:?defina PICSAUDE_INSTANCE_ID no .env}"
+      DATABASE_URL: "postgresql://picsaude:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/picsaude"
+    networks: [interna]
+    mem_limit: 768m
+    logging: *logs
+    # O healthcheck vem do Dockerfile (GET /health).
+
+  db:
+    image: postgres:${POSTGRES_MAJOR:-18}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: picsaude
+      POSTGRES_DB: picsaude
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
+    volumes:
+      # postgres:18+ grava em /var/lib/postgresql/18/docker e declara
+      # VOLUME /var/lib/postgresql. Montar em /var/lib/postgresql/data (o
+      # caminho das versões ≤17) deixaria os dados num volume anônimo, que se
+      # perde ao recriar o contêiner. Os scripts recusam POSTGRES_MAJOR < 18.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U picsaude -d picsaude"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    shm_size: 128m
+    stop_grace_period: 60s
+    networks: [interna]
+    mem_limit: 512m
+    logging: *logs
+
+networks:
+  interna:
+    name: picsaude_interna
+    # IPv6 na rede interna: assim o Docker encaminha as conexões IPv6 das
+    # portas 80/443 por NAT (preservando o IP do visitante), e não pelo
+    # docker-proxy, que trocaria o IP de todo visitante IPv6 pelo do gateway.
+    # Isso juntaria todos num único balde de rate limit. A conferência no
+    # servidor real fica para a Fase 2 (ver docs/DEPLOY-MAGALU.md).
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.30.60.0/24
+        - subnet: fd0c:5a1d:e000::/64
+
+volumes:
+  pgdata:
+    name: picsaude_pgdata
+  caddy_data:
+    name: picsaude_caddy_data
+  caddy_config:
+    name: picsaude_caddy_config

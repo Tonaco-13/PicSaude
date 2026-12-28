@@ -1,0 +1,90 @@
+name: magalu-imagem
+
+# Constrói a imagem da demo e publica no GHCR (ghcr.io/<dono>/picsaude).
+#
+# Quando roda:
+#   · sozinho, quando o workflow `gates` TERMINA COM SUCESSO num push na main
+#     (o merge de um PR). Imagem só sai de commit da main com gate verde;
+#   · manualmente (Actions → magalu-imagem → Run workflow), só na main.
+# Nunca roda em pull_request: código de PR não publica imagem.
+#
+# O GitHub NÃO tem acesso ao servidor: ele só publica a imagem. Quem a põe no
+# ar é o Fabiano, no servidor: deploy/magalu/publicar.sh sha-<commit>.
+
+on:
+  workflow_run:
+    workflows: [gates]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: magalu-imagem
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Commit a publicar
+        id: alvo
+        env:
+          SHA_RUN: ${{ github.event.workflow_run.head_sha }}
+          SHA_DISPATCH: ${{ github.sha }}
+        run: |
+          sha="${SHA_RUN:-$SHA_DISPATCH}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "curto=${sha:0:7}" >> "$GITHUB_OUTPUT"
+          echo "imagem=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"   # ghcr.io/tonaco-13/picsaude
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.alvo.outputs.sha }}
+          persist-credentials: false
+
+      - name: Construir
+        env:
+          IMG: ${{ steps.alvo.outputs.imagem }}
+          SHA: ${{ steps.alvo.outputs.sha }}
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${SHA}" \
+            --label "org.opencontainers.image.description=PicSaude demo (stg + DEMO_MODE)" \
+            -t picsaude:candidata .
+
+      - name: Auditar (sem segredos nem dados pessoais)
+        run: bash deploy/magalu/ci/auditar-imagem.sh picsaude:candidata
+
+      - name: Publicar no GHCR
+        env:
+          IMG: ${{ steps.alvo.outputs.imagem }}
+          CURTO: ${{ steps.alvo.outputs.curto }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag picsaude:candidata "$IMG:sha-$CURTO"
+          docker tag picsaude:candidata "$IMG:main"
+          docker push --quiet "$IMG:sha-$CURTO"
+          docker push --quiet "$IMG:main"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMG:sha-$CURTO")"
+          docker logout ghcr.io
+          {
+            echo "### Imagem publicada"
+            echo
+            echo "- tag: \`$IMG:sha-$CURTO\` (e \`main\`)"
+            echo "- digest: \`$digest\`"
+            echo
+            echo "No servidor: \`sudo /opt/picsaude/repo/deploy/magalu/publicar.sh sha-$CURTO\`"
+          } >> "$GITHUB_STEP_SUMMARY"

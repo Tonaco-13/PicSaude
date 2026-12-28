@@ -1,0 +1,60 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Contexto de build da imagem PicSaúde.
+#
+# ⚠️ A Render e a Magalu Cloud usam o MESMO Dockerfile. Este arquivo só NEGA o
+# que nunca pode entrar numa imagem (segredos, bancos, lixo local). Nenhuma
+# linha aqui pode casar com algo que o Dockerfile copia:
+#
+#   requirements.txt · backend/ · *.html *.js *.css da raiz · logos e favicons
+#   fonts/ · data/*.csv nomeados · data/fontes-oficiais/.../anexo-i-consolidado.json
+#
+# Conferido na criação (ops/deploy-magalu): o único arquivo VERSIONADO que casa
+# com estas regras é `.env.example`, que o Dockerfile não copia. Ou seja: num
+# clone limpo (o que a Render e o GitHub Actions constroem) a imagem fica com o
+# mesmo conteúdo de antes. O efeito real é numa cópia de trabalho com sobras
+# locais (um .env, um banco SQLite, um cache), que deixam de vazar para a imagem.
+#
+# Guarda que prova o fato: o passo "Gate de paridade de deploy" do gates.yml
+# builda a imagem e confere cada asset referenciado pelas telas.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Controle de versão e CI
+.git
+.github
+
+# Segredos e credenciais
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/secrets
+**/credentials
+**/.instance_id
+**/.instance_id.*
+
+# Bancos, dumps e backups locais
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite3
+**/*.dump
+**/*.bak
+**/backups
+**/dumps
+**/pgdata
+
+# Caches e ambientes locais
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+**/node_modules
+**/.venv
+**/venv
+.claude
+
+# Artefatos de trabalho que não servem à aplicação
+gui-test-screenshots
+*.docx

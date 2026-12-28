@@ -1,0 +1,10 @@
+[Unit]
+Description=PicSaude demo - backup diario da lista de espera as 03:30 de Brasilia
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/Sao_Paulo
+# Backup perdido (maquina desligada) roda ao ligar.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

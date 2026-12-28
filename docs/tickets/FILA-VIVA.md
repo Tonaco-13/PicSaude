@@ -19,6 +19,7 @@
 | A1 | "Enviar à bancada" morre em silêncio | `module` | ✔️ efeito-colateral (#207–#211) — não reproduz, ver abaixo |
 | A2 | Disciplina de entrada numérica (ticket da Júlia) | `local-extension` | ✔️ PR #219 (`536b7fc`) |
 | A3 | Pílula "Exames 0" na carteira com a aba cheia | `module` | ✔️ #221 (`e96b697`, 29/08) |
+| A4 | `GET /dispensadores/busca` devolve 500 na demo | `module` | 🔴 aberto (anotado 28/12, achado do PR #285) |
 
 ### A1 — "Enviar à bancada" morre em silêncio
 
@@ -120,6 +121,40 @@ marca `hidden` quando `contador === null`; `submodulos.css` ganha
 sabia desesconder — não mudou. Zero mudança em API/estados/ledger.
 
 Guarda: `backend/tests/browser/test_a3_pilula_exames_sem_flash_zero.py`.
+
+### A4 — `GET /dispensadores/busca` devolve 500 na demo
+
+**Sintoma** (achado de carona no CI do PR #285, Magalu, 28/12): na demo
+(`PICSAUDE_ENV=stg` + `DEMO_MODE`, banco PostgreSQL 18), a varredura das rotas
+GET como admin pegou `GET /dispensadores/busca?nome=...` → **500**. Log do `web`:
+
+```
+sqlite3.OperationalError: no such column: e.NO_RAZAO_SOCIAL
+```
+
+Pré-existente: o PR #285 não toca em `backend/`. Provavelmente acontece também
+na Render, que usa a mesma configuração.
+
+**Hipótese de causa (não fechada):** a rota lê o CNES pelo SQLite dedicado
+(`_get_cnes_conn`, `routers/dispensadores.py:36-83`). Na demo esse arquivo é o
+snapshot mínimo de `app/cnes_demo.py` (`DDL_CNES_DEMO`). A tabela
+`estabelecimentos_cnes` desse snapshot só tem `CO_UNIDADE, CO_CNES, NU_CNPJ,
+TP_UNIDADE, NO_FANTASIA, CO_MUNICIPIO`. A query pede `NO_RAZAO_SOCIAL` e
+`CO_MUNICIPIO_GESTOR`, que não existem lá. O comentário do próprio
+`cnes_demo.py` diz que as colunas são "a UNIÃO do que as queries de produção
+leem", e esta query ficou de fora dessa união. É a mesma família do
+`no such column: e.CO_UNIDADE` que o snapshot já corrigiu antes.
+
+**Alcance:** nenhuma tela chama essa rota (grep em `*.html`/`*.js` sem
+resultado), então a vitrine não mostra o erro. Ele aparece para quem usa a API
+direto.
+
+**Duas saídas para o diagnóstico decidir:** (a) incluir as colunas que faltam
+no `DDL_CNES_DEMO` e no espelhamento; (b) a query degradar quando a coluna não
+existir. Guarda sugerida: um teste que chame `/dispensadores/busca` com o
+snapshot demo. A varredura de `deploy/magalu/ci/testar-stack.sh` só imprime a
+rota como "pré-existente, fora do escopo". Não reprova nem acusa quando a rota
+volta a funcionar, então não serve de guarda.
 
 ---
 

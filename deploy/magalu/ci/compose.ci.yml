@@ -1,0 +1,11 @@
+# Só no CI (deploy/magalu/ci/testar-stack.sh, via PICSAUDE_COMPOSE_EXTRA).
+# Alguns runners do GitHub têm um "outbound-proxy" escutando em 127.0.0.2:443,
+# o que impede o Docker de publicar em 0.0.0.0:443. No CI basta o loopback
+# 127.0.0.1, que é por onde os testes chegam. No servidor, este arquivo NÃO é
+# usado: lá as portas ficam publicadas em todos os endereços (IPv4 e IPv6).
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:443:443/udp"
