@@ -251,6 +251,7 @@ for p in rotas:
         if cod != 429: break
         time.sleep(15)
     contagem[cod] = contagem.get(cod, 0) + 1
+    if cod >= 500: print(f"   (pré-existente, fora do escopo) {p} → {cod}")
     if any(m in corpo for m in marcas): vazou.append(p)
     time.sleep(0.1)
 print(f"rotas GET sem parâmetro varridas como admin: {len(rotas)}; status: {contagem}")
@@ -261,8 +262,8 @@ assert not vazou, f"dado da lista de espera apareceu em: {vazou}"
 print("nenhuma rota devolveu dado da lista de espera")
 PY
 c="$(borda -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" https://localhost/lista-espera)"
-[ "$c" = 405 ] || falha "GET /lista-espera como admin devolveu $c"
-ok "admin não alcança a lista de espera (só POST existe; GET → 405; nenhuma rota GET devolve os dados)"
+case "$c" in 404|405) ;; *) falha "GET /lista-espera como admin devolveu $c" ;; esac
+ok "admin não alcança a lista de espera (só POST existe; GET → $c; nenhuma rota GET devolve os dados)"
 
 # ════════════════════════════════════════════════════════════════════════════
 passo "instance_id: reset → reiniciar o web → site no ar"

@@ -170,6 +170,11 @@ esperar_saude() {
 # Impressão digital: contagem + md5 do conteúdo (sem o id, que muda numa
 # restauração). Nenhum nome ou e-mail sai daqui; só a contagem e o hash.
 impressao_lista_espera() {
+  local i
+  for ((i = 0; i < 30; i++)); do
+    dc exec -T db pg_isready -q -U picsaude -d picsaude >/dev/null 2>&1 && break
+    sleep 2
+  done
   dc exec -T db psql -U picsaude -d picsaude -AtX -v ON_ERROR_STOP=1 -c "
     SELECT CASE WHEN to_regclass('lista_espera.inscricoes') IS NULL THEN 'sem-tabela'
     ELSE (SELECT count(*) || ':' || coalesce(left(md5(string_agg(
@@ -184,7 +189,12 @@ contagem_de_impressao() { printf '%s\n' "${1%%:*}"; }
 conferir_lista_preservada() {
   # conferir_lista_preservada <antes> <depois> <exata|nao-diminui>
   local antes="$1" depois="$2" modo="$3"
-  case "$antes" in sem-tabela|indisponivel) log "lista de espera: antes=$antes depois=$depois"; return 0 ;; esac
+  case "$antes" in
+    sem-tabela) log "lista de espera: antes=$antes (primeira publicação) depois=$depois"; return 0 ;;
+    indisponivel)
+      alertar "não consegui ler a lista de espera ANTES de $PICSAUDE_SCRIPT; confira à mão (depois=$depois)"
+      return 1 ;;
+  esac
   if [ "$modo" = exata ]; then
     if [ "$antes" != "$depois" ]; then
       alertar "LISTA DE ESPERA ALTERADA ($PICSAUDE_SCRIPT): antes=$antes depois=$depois. Pare tudo e confira o backup."
