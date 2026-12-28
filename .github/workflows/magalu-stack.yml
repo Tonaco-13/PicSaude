@@ -120,7 +120,12 @@ jobs:
         run: |
           sudo ss -ltnpu | grep -E ':(80|443)\b' || echo "80/443 livres"
           for s in nginx apache2 caddy lighttpd haproxy; do sudo systemctl stop "$s" 2>/dev/null || true; done
-          sudo ss -ltnpu | grep -E ':(80|443)\b' && { echo "::error::80/443 continuam ocupadas"; exit 1; } || echo "ok: 80/443 livres"
+          # 127.0.0.2:443 (outbound-proxy do runner) não conflita com o
+          # 127.0.0.1 que o CI usa (deploy/magalu/ci/compose.ci.yml).
+          if sudo ss -ltnH | awk '{print $4}' | grep -E '^(0\.0\.0\.0|127\.0\.0\.1|\*|\[::\]):(80|443)$'; then
+            echo "::error::80/443 ocupadas em 127.0.0.1/todos os endereços"; exit 1
+          fi
+          echo "ok: 127.0.0.1:80/443 livres"
       - name: Ponta a ponta (PostgreSQL 18)
         env:
           POSTGRES_MAJOR: "18"
@@ -131,5 +136,6 @@ jobs:
           PICSAUDE_IMAGE_REF: picsaude-ci:a
         run: |
           docker compose --project-name picsaude -f docker-compose.magalu.yml \
+            -f deploy/magalu/ci/compose.ci.yml \
             --env-file "$RUNNER_TEMP/picsaude-ci/.env" ps -a || true
           for c in web db caddy; do echo "── $c"; docker logs --tail 150 "picsaude-$c-1" 2>&1 | grep -v -i -e 'exemplo.invalid' || true; done

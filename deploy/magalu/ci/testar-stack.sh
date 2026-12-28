@@ -14,6 +14,7 @@ S="$REPO/deploy/magalu"
 export PICSAUDE_REPO="$REPO"
 export PICSAUDE_HOME="${RUNNER_TEMP:-/tmp}/picsaude-ci"
 export PICSAUDE_PULL=0
+export PICSAUDE_COMPOSE_EXTRA="$REPO/deploy/magalu/ci/compose.ci.yml"
 export PICSAUDE_TRAVA_ESPERA=120
 export PICSAUDE_SAUDE_TENTATIVAS=60
 export POSTGRES_MAJOR="${POSTGRES_MAJOR:-18}"
@@ -120,7 +121,8 @@ ok "imagens A, B e C construídas"
 
 # ════════════════════════════════════════════════════════════════════════════
 passo "Compose: só o caddy publica portas; banco montado no caminho do PostgreSQL 18+"
-PICSAUDE_IMAGE_REF=picsaude-ci:a dc config --format json > "$PICSAUDE_HOME/compose.json"
+# A regra vale para o arquivo de PRODUÇÃO, sem o ajuste de CI.
+PICSAUDE_IMAGE_REF=picsaude-ci:a PICSAUDE_COMPOSE_EXTRA="" dc config --format json > "$PICSAUDE_HOME/compose.json"
 python3 - "$PICSAUDE_HOME/compose.json" <<'PY' || falha "regra de portas/volume do compose"
 import json, sys
 c = json.load(open(sys.argv[1]))

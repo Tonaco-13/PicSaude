@@ -107,8 +107,11 @@ dc() {
   # Usa a imagem de PICSAUDE_IMAGE_REF se definida; senão a atual do estado.
   local ref="${PICSAUDE_IMAGE_REF:-}"
   [ -n "$ref" ] || ref="$(imagem_atual || true)"
+  local extra=()
+  # PICSAUDE_COMPOSE_EXTRA: arquivo de compose adicional, só para o CI.
+  [ -z "${PICSAUDE_COMPOSE_EXTRA:-}" ] || extra=(-f "$PICSAUDE_COMPOSE_EXTRA")
   PICSAUDE_IMAGE_REF="${ref:-nenhuma-imagem-publicada}" \
-    docker compose --project-name picsaude -f "$PICSAUDE_COMPOSE_FILE" \
+    docker compose --project-name picsaude -f "$PICSAUDE_COMPOSE_FILE" "${extra[@]}" \
                    --env-file "$PICSAUDE_ENV_FILE" "$@"
 }
 
