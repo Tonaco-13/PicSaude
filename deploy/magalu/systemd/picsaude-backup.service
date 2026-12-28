@@ -1,0 +1,10 @@
+[Unit]
+Description=PicSaude demo - backup criptografado da lista de espera
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/picsaude/repo/deploy/magalu/backup-lista-espera.sh
+TimeoutStartSec=900

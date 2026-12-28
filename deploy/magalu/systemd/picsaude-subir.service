@@ -1,0 +1,13 @@
+[Unit]
+Description=PicSaude demo - sobe os conteineres no boot
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/picsaude/repo/deploy/magalu/subir.sh
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

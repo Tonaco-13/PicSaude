@@ -1,0 +1,9 @@
+[Unit]
+Description=PicSaude demo - checagem local a cada 5 minutos
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

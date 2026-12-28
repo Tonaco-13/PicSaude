@@ -1,0 +1,8 @@
+[Unit]
+Description=PicSaude demo - checagem local de saude
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/picsaude/repo/deploy/magalu/vigia.sh
+TimeoutStartSec=120

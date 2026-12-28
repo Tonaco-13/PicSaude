@@ -1,0 +1,9 @@
+[Unit]
+Description=PicSaude demo - reset diario (schema public; lista_espera preservada)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/picsaude/repo/deploy/magalu/reset-demo.sh
+TimeoutStartSec=1800

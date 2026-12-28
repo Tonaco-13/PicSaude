@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# PicSaúde: borda HTTPS da demo na Magalu Cloud.
+#
+# O endereço vem da variável PICSAUDE_SITE_ADDRESS (.env do servidor). Exemplos:
+#   demo-magalu.picsaude.com.br                    ← teste antes da virada
+#   picsaude.com.br, www.picsaude.com.br           ← depois da virada
+# Com um nome de domínio, o Caddy obtém e renova o certificado sozinho
+# (Let's Encrypt). Para isso, o nome precisa apontar para o IP do servidor e as
+# portas 80 e 443 precisam estar abertas.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Sem `trusted_proxies`, de propósito: o Caddy é a borda e não confia em
+# nenhum X-Forwarded-* vindo do visitante.
+
+{$PICSAUDE_SITE_ADDRESS} {
+	encode zstd gzip
+
+	# /metrics só responde a loopback no backend. Bloqueado também aqui, para
+	# não depender de uma única camada.
+	@metrics path /metrics /metrics/*
+	handle @metrics {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy web:8000 {
+			# O rate limit (app/middleware/rate_limit.py) usa o PRIMEIRO valor de
+			# X-Forwarded-For. Sobrescrevemos com o IP de quem abriu a conexão,
+			# para o visitante não conseguir forjá-lo.
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Backend fora do ar (publicação, reset das 04:00) → página curta, em vez do
+	# erro cru. Só pega erros do PRÓPRIO Caddy (backend inalcançável); um 503
+	# que o backend devolva passa intacto.
+	handle_errors {
+		@indisponivel expression `{err.status_code} in [502, 503, 504]`
+		handle @indisponivel {
+			header Content-Type "text/html; charset=utf-8"
+			header Retry-After "60"
+			respond `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>PicSaúde</title><body style="font-family:sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem"><h1>PicSaúde</h1><p>A demonstração está sendo atualizada. Tente de novo em um minuto.</p></body></html>` 503
+		}
+	}
+}

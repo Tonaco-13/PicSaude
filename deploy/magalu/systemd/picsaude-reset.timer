@@ -1,0 +1,11 @@
+[Unit]
+Description=PicSaude demo - reset diario as 04:00 de Brasilia
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 America/Sao_Paulo
+# Persistent=false: se a maquina estava desligada as 04:00, NAO reseta ao
+# ligar (seria um reset em horario de visita).
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,128 @@
+name: magalu-stack
+
+# Testes do deploy na Magalu Cloud. Não publica nada nem tem acesso a servidor.
+#
+#   estatico  shellcheck, Caddyfile válido, units do systemd válidas
+#   pg18      os gates do ledger e do reset + o predeploy smoke no PostgreSQL 18
+#             (o gates.yml roda na 15; a Render e a Magalu estão na 18)
+#   stack     ponta a ponta: deploy/magalu/ci/testar-stack.sh na PG 18
+
+on:
+  pull_request:
+    paths:
+      - docker-compose.magalu.yml
+      - Dockerfile
+      - .dockerignore
+      - requirements.txt
+      - deploy/magalu/**
+      - .github/workflows/magalu-*.yml
+      - backend/alembic/**
+      - backend/predeploy.sh
+      - backend/seed_demo.py
+      - backend/scripts/reset_demo_db.py
+      - backend/app/instance.py
+      - backend/app/domain/lista_espera.py
+      - backend/app/routers/lista_espera.py
+      - backend/app/routers/health.py
+      - backend/app/routers/metrics.py
+      - backend/app/middleware/rate_limit.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: magalu-stack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  estatico:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: shellcheck
+        run: shellcheck -x -S warning deploy/magalu/*.sh deploy/magalu/ci/*.sh
+      - name: Caddyfile válido
+        run: |
+          docker run --rm -e PICSAUDE_SITE_ADDRESS="demo.exemplo.invalid, www.demo.exemplo.invalid" \
+            -v "$PWD/deploy/magalu/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: units do systemd
+        run: |
+          sudo mkdir -p /opt/picsaude/repo/deploy/magalu
+          for f in deploy/magalu/*.sh; do sudo install -m 755 "$f" /opt/picsaude/repo/deploy/magalu/; done
+          systemd-analyze verify deploy/magalu/systemd/*.service deploy/magalu/systemd/*.timer
+          for t in deploy/magalu/systemd/*.timer; do
+            grep -h '^OnCalendar=' "$t" | sed 's/^OnCalendar=//' | while read -r c; do
+              systemd-analyze calendar --iterations=1 "$c"
+            done
+          done
+
+  pg18:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: picsaude
+          POSTGRES_PASSWORD: picsaude
+          POSTGRES_DB: picsaude_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U picsaude -d picsaude_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+      - name: Versão do servidor
+        run: python -c "import psycopg2; c=psycopg2.connect('postgresql://picsaude:picsaude@localhost:5432/picsaude_test'); k=c.cursor(); k.execute('SHOW server_version'); print('PostgreSQL', k.fetchone()[0])"
+      - name: Gate do ledger imutável (PG 18)
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://picsaude:picsaude@localhost:5432/picsaude_test
+        run: python -m pytest tests/test_ledger_imutabilidade.py -q
+      - name: Gate do reset demo (PG 18)
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://picsaude:picsaude@localhost:5432/picsaude_test
+        run: python -m pytest tests/integration/test_reset_demo_db_pg.py -q
+      - name: Predeploy smoke + reset (PG 18)
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://picsaude:picsaude@localhost:5432/picsaude_predeploy
+          PICSAUDE_ENV: stg
+          PICSAUDE_DEMO_MODE: "true"
+        run: |
+          python -c "import psycopg2; c=psycopg2.connect('postgresql://picsaude:picsaude@localhost:5432/postgres'); c.autocommit=True; k=c.cursor(); k.execute('DROP DATABASE IF EXISTS picsaude_predeploy'); k.execute('CREATE DATABASE picsaude_predeploy')"
+          sh predeploy.sh
+          python3 seed_demo.py
+          python3 scripts/reset_demo_db.py --sim-eu-quero
+          python -c "import os, psycopg2; c=psycopg2.connect(os.environ['DATABASE_URL']); k=c.cursor(); k.execute(\"SELECT to_regclass('lista_espera.inscricoes') IS NOT NULL\"); assert k.fetchone()[0], 'lista_espera ausente'; print('lista_espera presente após reset')"
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Ferramentas (age, rclone, zbar)
+        run: sudo apt-get update -q && sudo apt-get install -y -q age rclone zbar-tools
+      - name: Ponta a ponta (PostgreSQL 18)
+        env:
+          POSTGRES_MAJOR: "18"
+        run: bash deploy/magalu/ci/testar-stack.sh
+      - name: Logs em caso de falha
+        if: failure()
+        env:
+          PICSAUDE_IMAGE_REF: picsaude-ci:a
+        run: |
+          docker compose --project-name picsaude -f docker-compose.magalu.yml \
+            --env-file "$RUNNER_TEMP/picsaude-ci/.env" ps -a || true
+          for c in web db caddy; do echo "── $c"; docker logs --tail 150 "picsaude-$c-1" 2>&1 | grep -v -i -e 'exemplo.invalid' || true; done
