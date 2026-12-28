@@ -152,8 +152,9 @@ direto.
 **Duas saídas para o diagnóstico decidir:** (a) incluir as colunas que faltam
 no `DDL_CNES_DEMO` e no espelhamento; (b) a query degradar quando a coluna não
 existir. Guarda sugerida: um teste que chame `/dispensadores/busca` com o
-snapshot demo. A varredura de `deploy/magalu/ci/testar-stack.sh` já registra a
-rota como "pré-existente, fora do escopo" e vai acusar quando voltar a 200.
+snapshot demo. A varredura de `deploy/magalu/ci/testar-stack.sh` só imprime a
+rota como "pré-existente, fora do escopo". Não reprova nem acusa quando a rota
+volta a funcionar, então não serve de guarda.
 
 ---
 
