@@ -114,6 +114,13 @@ jobs:
         with: { persist-credentials: false }
       - name: Ferramentas (age, rclone, zbar)
         run: sudo apt-get update -q && sudo apt-get install -y -q age rclone zbar-tools
+      - name: Portas 80/443 livres no runner
+        # Visto em 28/12: um runner com a 443 ocupada ("address already in
+        # use") derrubou o teste antes de começar. Mostra quem ocupa e libera.
+        run: |
+          sudo ss -ltnpu | grep -E ':(80|443)\b' || echo "80/443 livres"
+          for s in nginx apache2 caddy lighttpd haproxy; do sudo systemctl stop "$s" 2>/dev/null || true; done
+          sudo ss -ltnpu | grep -E ':(80|443)\b' && { echo "::error::80/443 continuam ocupadas"; exit 1; } || echo "ok: 80/443 livres"
       - name: Ponta a ponta (PostgreSQL 18)
         env:
           POSTGRES_MAJOR: "18"
