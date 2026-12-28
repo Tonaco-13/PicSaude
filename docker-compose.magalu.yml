@@ -36,7 +36,7 @@ services:
     environment:
       # Endereço do site. Pode ser um subdomínio provisório antes da virada
       # (ex.: demo-magalu.picsaude.com.br) ou "picsaude.com.br, www.picsaude.com.br".
-      PICSAUDE_SITE_ADDRESS: ${PICSAUDE_SITE_ADDRESS:?defina PICSAUDE_SITE_ADDRESS no .env}
+      PICSAUDE_SITE_ADDRESS: "${PICSAUDE_SITE_ADDRESS:?defina PICSAUDE_SITE_ADDRESS no .env}"
     volumes:
       - ./deploy/magalu/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data          # certificados HTTPS (Let's Encrypt)
@@ -48,7 +48,7 @@ services:
   web:
     # A referência IMUTÁVEL da imagem (ghcr.io/...@sha256:...) vem de
     # /opt/picsaude/estado/atual, escrita pelos scripts. Sem ela, compose recusa.
-    image: ${PICSAUDE_IMAGE_REF:?use deploy/magalu/publicar.sh: a imagem vem de /opt/picsaude/estado}
+    image: "${PICSAUDE_IMAGE_REF:?use deploy/magalu/publicar.sh - a imagem vem de /opt/picsaude/estado}"
     restart: unless-stopped
     depends_on:
       db:
@@ -61,12 +61,12 @@ services:
       PICSAUDE_DECISAO_CLINICA: "true"
       # Vêm do .env (que só existe no servidor, com permissão 600).
       PICSAUDE_DEMO_ADMIN: ${PICSAUDE_DEMO_ADMIN:-false}
-      PICSAUDE_BASE_URL: ${PICSAUDE_BASE_URL:?defina PICSAUDE_BASE_URL no .env (https://endereco-do-site)}
-      PICSAUDE_JWT_SECRET: ${PICSAUDE_JWT_SECRET:?defina PICSAUDE_JWT_SECRET no .env}
+      PICSAUDE_BASE_URL: "${PICSAUDE_BASE_URL:?defina PICSAUDE_BASE_URL no .env, com https}"
+      PICSAUDE_JWT_SECRET: "${PICSAUDE_JWT_SECRET:?defina PICSAUDE_JWT_SECRET no .env}"
       # UUID v4 fixo: o reset apaga o banco, e um `.instance_id` que sobrevivesse
       # no contêiner divergiria do banco (app/instance.py recusa o boot).
-      PICSAUDE_INSTANCE_ID: ${PICSAUDE_INSTANCE_ID:?defina PICSAUDE_INSTANCE_ID no .env}
-      DATABASE_URL: postgresql://picsaude:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/picsaude
+      PICSAUDE_INSTANCE_ID: "${PICSAUDE_INSTANCE_ID:?defina PICSAUDE_INSTANCE_ID no .env}"
+      DATABASE_URL: "postgresql://picsaude:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/picsaude"
     networks: [interna]
     mem_limit: 768m
     logging: *logs
@@ -78,7 +78,7 @@ services:
     environment:
       POSTGRES_USER: picsaude
       POSTGRES_DB: picsaude
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
     volumes:
       # postgres:18+ grava em /var/lib/postgresql/18/docker e declara
       # VOLUME /var/lib/postgresql. Montar em /var/lib/postgresql/data (o

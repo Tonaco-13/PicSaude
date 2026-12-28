@@ -28,7 +28,8 @@ falha() { printf '❌ %s\n' "$*"; echo "- ❌ **$***" >> "$RESUMO"; exit 1; }
 info()  { printf '   %s\n' "$*"; }
 
 # Portas que o runner já tinha abertas ANTES da stack (para o vigia).
-export PICSAUDE_VIGIA_PORTAS_OK="80 443 $(ss -H -tuln | awk '{print $5}' | sed -E 's/.*:([0-9]+)$/\1/' | sort -un | tr '\n' ' ')"
+PICSAUDE_VIGIA_PORTAS_OK="80 443 $(ss -H -tuln | awk '{print $5}' | sed -E 's/.*:([0-9]+)$/\1/' | sort -un | tr '\n' ' ')"
+export PICSAUDE_VIGIA_PORTAS_OK
 
 # ── Receptor de avisos (simula o ntfy) ──────────────────────────────────────
 python3 - "$ALERTAS" <<'PY' &
@@ -129,7 +130,7 @@ assert alvos == ["/var/lib/postgresql"], f"volume do db: {alvos}"
 print("ok", com_portas, alvos)
 PY
 ok "só o caddy publica portas; db em /var/lib/postgresql"
-if PICSAUDE_IMAGE_REF= docker compose -f "$PICSAUDE_COMPOSE_FILE" --env-file "$PICSAUDE_ENV_FILE" config >/dev/null 2>&1; then
+if PICSAUDE_IMAGE_REF="" docker compose -f "$PICSAUDE_COMPOSE_FILE" --env-file "$PICSAUDE_ENV_FILE" config >/dev/null 2>&1; then
   falha "compose aceitou subir sem imagem definida"
 fi
 ok "compose recusa subir sem a imagem vinda do estado"
