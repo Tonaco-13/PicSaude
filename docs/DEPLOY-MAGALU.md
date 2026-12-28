@@ -108,7 +108,7 @@ No `.env`, preencha os itens marcados `[VOCÊ]`:
 |---|---|
 | `PICSAUDE_SITE_ADDRESS` | antes da virada: o endereço provisório (ver abaixo); depois: `"picsaude.com.br, www.picsaude.com.br"` |
 | `PICSAUDE_BASE_URL` | o mesmo endereço, com `https://` (é o que vai nos QR Codes) |
-| `PICSAUDE_DEMO_ADMIN` | ver seção 13 |
+| `PICSAUDE_DEMO_ADMIN` | `false` (já vem assim; ver seção 13) |
 | `PICSAUDE_ALERTA_URL`, `PICSAUDE_PING_*` | ver seção 9 |
 | `PICSAUDE_BACKUP_*`, `RCLONE_CONFIG_MGC_*` | ver seção 8 |
 
@@ -366,7 +366,7 @@ Para restringir também no ufw (não recomendado):
 
 ## 13. Persona admin
 
-Na Render, `PICSAUDE_DEMO_ADMIN=true`. Com isso, o seletor de papéis oferece
+Na Render, `PICSAUDE_DEMO_ADMIN=true`. Com `true`, o seletor de papéis oferece
 "admin" a **qualquer visitante, sem senha**. O que esse visitante passa a ter:
 
 **Vê:**
@@ -401,9 +401,9 @@ mesmo vale dentro de cada persona compartilhada (todos os visitantes são a
 mesma "Dra. Demo"), mas o admin junta tudo num lugar só (`/eventos`, filas,
 relatórios).
 
-**Recomendação do Engenheiro:** `PICSAUDE_DEMO_ADMIN=false`, a menos que a
-narrativa da demo precise do papel admin. A decisão é do Fabiano; o `.env`
-modelo vem com `true` para manter paridade com a Render até essa decisão.
+**Decisão (Fabiano, 28/12):** na Magalu, `PICSAUDE_DEMO_ADMIN=false`. O
+`.env` modelo já vem assim. Com `false`, o seletor de papéis não oferece
+"admin" e `POST /demo/login` com `role: admin` devolve 403.
 
 ## 14. A conferir na Fase 2
 
