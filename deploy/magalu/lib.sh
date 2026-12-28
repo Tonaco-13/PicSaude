@@ -83,11 +83,12 @@ gravar_estado() {
 }
 
 resolver_ref() {
-  # Aceita "sha-abc1234", "main", "ghcr.io/...:tag" ou "...@sha256:...".
+  # Aceita uma etiqueta ("sha-abc1234", "main") ou uma referência completa
+  # ("ghcr.io/...:tag", "...@sha256:...", "imagem-local:tag").
   # Devolve a referência IMUTÁVEL (com digest) quando a imagem veio de um
   # registro; para imagem só local (CI), devolve a própria referência.
   local alvo="$1" digest
-  case "$alvo" in */*|*@sha256:*) ;; *) alvo="$PICSAUDE_IMAGE:$alvo" ;; esac
+  case "$alvo" in */*|*:*|*@*) ;; *) alvo="$PICSAUDE_IMAGE:$alvo" ;; esac
   if [ "${PICSAUDE_PULL:-1}" != "0" ]; then
     log "baixando $alvo"
     docker pull --quiet "$alvo" >/dev/null
