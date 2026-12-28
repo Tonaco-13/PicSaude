@@ -76,7 +76,10 @@ conferir_lista_preservada "$antes" "$depois" nao-diminui || exit 1
 gravar_estado "$nova" "$anterior"
 log "publicada: $nova"
 
-# Limpeza: mantém só as imagens atual e anterior desta aplicação.
+# Limpeza: mantém só as imagens atual e anterior desta aplicação. Só para
+# imagens de registro: com PICSAUDE_PULL=0 (imagens locais, CI) não se apaga
+# nada, porque a imagem local pode ser a próxima a publicar.
+[ "${PICSAUDE_PULL:-1}" != "0" ] || exit 0
 manter="$(docker image inspect --format '{{.Id}}' "$nova" ${anterior:+"$anterior"} 2>/dev/null || true)"
 for id in $(docker images --no-trunc --format '{{.ID}}' "$PICSAUDE_IMAGE" | sort -u); do
   grep -qx "$id" <<<"$manter" || docker rmi "$id" >/dev/null 2>&1 || true
