@@ -170,18 +170,26 @@ esperar_saude() {
 # Impressão digital: contagem + md5 do conteúdo (sem o id, que muda numa
 # restauração). Nenhum nome ou e-mail sai daqui; só a contagem e o hash.
 impressao_lista_espera() {
-  local i
+  # Duas consultas, não um CASE: o PostgreSQL analisa a subconsulta mesmo no
+  # ramo não usado, e falharia com "relation does not exist" antes da 1ª
+  # migração. Repete a CONSULTA (não só o pg_isready): na primeira subida o
+  # PostgreSQL responde durante o initdb e reinicia logo depois.
+  local i existe saida
   for ((i = 0; i < 30; i++)); do
-    dc exec -T db pg_isready -q -U picsaude -d picsaude >/dev/null 2>&1 && break
+    if existe="$(dc exec -T db psql -U picsaude -d picsaude -AtX -v ON_ERROR_STOP=1 -c \
+          "SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'lista_espera' AND tablename = 'inscricoes')" 2>/dev/null)"; then
+      if [ "$existe" = f ]; then printf 'sem-tabela\n'; return 0; fi
+      if saida="$(dc exec -T db psql -U picsaude -d picsaude -AtX -v ON_ERROR_STOP=1 -c "
+            SELECT count(*) || ':' || coalesce(left(md5(string_agg(
+                     md5(nome) || md5(email) || md5(coalesce(origem, '∅')) || created_at::text,
+                     ',' ORDER BY nome, email, origem, created_at)), 16), '-')
+            FROM lista_espera.inscricoes" 2>/dev/null)" && [ -n "$saida" ]; then
+        printf '%s\n' "$saida"; return 0
+      fi
+    fi
     sleep 2
   done
-  dc exec -T db psql -U picsaude -d picsaude -AtX -v ON_ERROR_STOP=1 -c "
-    SELECT CASE WHEN to_regclass('lista_espera.inscricoes') IS NULL THEN 'sem-tabela'
-    ELSE (SELECT count(*) || ':' || coalesce(left(md5(string_agg(
-            md5(nome) || md5(email) || md5(coalesce(origem, '∅')) || created_at::text,
-            ',' ORDER BY nome, email, origem, created_at)), 16), '-')
-          FROM lista_espera.inscricoes) END" 2>/dev/null \
-    || printf 'indisponivel\n'
+  printf 'indisponivel\n'
 }
 
 contagem_de_impressao() { printf '%s\n' "${1%%:*}"; }
