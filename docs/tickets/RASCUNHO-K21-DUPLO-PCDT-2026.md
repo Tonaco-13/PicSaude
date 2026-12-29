@@ -128,5 +128,19 @@ reabrir a fonte.
 | Ponto | Decisão | Palavras do Fabiano | Data | Razão |
 |---|---|---|---|---|
 | 1. Omeprazol | ⏳ **PENDENTE**, SEM CONEXÃO | "C: deixe pendente" | 29/12/2026 | Falta a bula profissional: a busca do Bulário Eletrônico da Anvisa não trouxe resultado. Protocolo (Q1/Q3) e RENAME 2024 (p. 32 e 142 do PDF) conferidos |
+| 2. Pantoprazol | ✔️ **AMARELO**, "não consta na RENAME 2024" | "A" (opção "A: aprovo o amarelo") | 29/12/2026 | Na diretriz (Q3, comentário); ausente das 254 páginas da RENAME 2024 e da lista de recomendações da CONITEC de 17/12/2026. Bula não conferida (busca da Anvisa falhou); o amarelo não depende dela |
 
 Enquanto o Ponto 1 estiver pendente, o K21 **não fecha** (§1-A, item 4).
+
+**Condições do Ponto 2, a cumprir só no fechamento (Etapa C):** retirar a
+linha-semente `K21 × pantoprazol` (se ficar, acende verde) e levar ao Ponto 7 o
+texto do amarelo, que hoje diria "fora do protocolo".
+
+**Achado para o Ponto 7:** o hidróxido de alumínio 60 mg/mL, suspensão oral, foi
+incorporado para "gastrite, úlceras gástricas e duodenais e esofagite de refluxo"
+(Port. SECTICS/MS 43/2023, Rel. 833; RENAME 2024, p. 239 do PDF). A diretriz não o
+cita no texto. Com o K21 fechado, ele ficaria amarelo. Sem decisão.
+
+**Fonte CONITEC consultada:** `recomendacoesdaconitec_20261217.xlsx` (gov.br),
+sha256 `09258f74e2422c96755e63df7753578be1a0b371e084bf264a3b6980d9a45810`,
+1.308 registros, 2012 a 2026.
