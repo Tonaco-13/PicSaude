@@ -132,6 +132,11 @@ reabrir a fonte.
 
 Enquanto o Ponto 1 estiver pendente, o K21 **não fecha** (§1-A, item 4).
 
+**Mudança de regra (Fabiano, 29/12/2026):** "a base volta ser CID + Conitec. Bula é
+só alarme." (despacho v4). A falta da bula deixa de travar o Ponto 1, que será
+reapresentado. O registro acima fica como foi feito, sob a v3. O Ponto 2 não muda:
+o amarelo não dependia da bula.
+
 **Condições do Ponto 2, a cumprir só no fechamento (Etapa C):** retirar a
 linha-semente `K21 × pantoprazol` (se ficar, acende verde) e levar ao Ponto 7 o
 texto do amarelo, que hoje diria "fora do protocolo".
