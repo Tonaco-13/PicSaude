@@ -117,3 +117,16 @@ drogas de escolha (IBP+PCAB) · Q3 equivalência dos seis IBPs · Q5 procinétic
 não indicados (recomendação forte) · Q11 alginato benéfico. Cruzamento RENAME
 executado com contexto verificado (p. 32/142). Nenhuma citação foi colada sem
 reabrir a fonte.
+
+---
+
+## Canetas
+
+> Seção acrescentada em 29/12/2026. Tudo acima é a cópia fiel do rascunho de
+> 28/09, anterior à regra da conexão exata (`REGRA-CONEXAO-EXATA-SEMAFORO.md`).
+
+| Ponto | Decisão | Palavras do Fabiano | Data | Razão |
+|---|---|---|---|---|
+| 1. Omeprazol | ⏳ **PENDENTE**, SEM CONEXÃO | "C: deixe pendente" | 29/12/2026 | Falta a bula profissional: a busca do Bulário Eletrônico da Anvisa não trouxe resultado. Protocolo (Q1/Q3) e RENAME 2024 (p. 32 e 142 do PDF) conferidos |
+
+Enquanto o Ponto 1 estiver pendente, o K21 **não fecha** (§1-A, item 4).
