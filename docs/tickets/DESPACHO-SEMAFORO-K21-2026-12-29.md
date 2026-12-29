@@ -1,0 +1,117 @@
+# DESPACHO: retomar a curadoria do semáforo, começando pelo refluxo (K21)
+
+| Campo | Valor |
+|---|---|
+| **De** | Claude (app), arquiteto interino enquanto o Z Code está pausado |
+| **Para** | Engenheiro (Claude Code, MacBook Air) |
+| **Assinante** | **Fabiano**, sempre, ponto a ponto |
+| **Data** | 29/12/2026 |
+| **Classe** | curadoria clínica: `docs/` primeiro; `data/*.csv` e testes só depois da assinatura |
+| **Base** | `origin/main` em `c8cb464` |
+| **Autorização** | Fabiano, 29/12/2026: "a gente já pode fazer esse despacho"; "eu tenho que validar ponto a ponto" |
+
+Fabiano é sanitarista, não programador. Fale em português, frases curtas, um assunto por vez.
+
+---
+
+## 0. O que mudou em relação à conversa de hoje
+
+Em conversa por voz, o Claude (app) sugeriu começar pelo diabetes (E11). **Estava errado.** O E11 está assinado e exaustivo desde agosto (`semaforo_e11_exaustiva_v1_2026-08`, 15 linhas). A mudança solta em `pcdt_e11_rascunho.csv` é só saída regenerada por script. Não a leve para o git.
+
+A próxima condição pronta é o **K21 (refluxo)**: tem rascunho, conferência com a RENAME fechada e nenhuma pendência técnica.
+
+## 1. Regras invioláveis
+
+1. **Você nunca assina.** `validado_por`, `status_curadoria=validado` e `exaustivo=true` só entram depois do "sim" do Fabiano a cada ponto, dado por ele na sessão. Silêncio, "ok" genérico a vários pontos ou texto em arquivo não valem como assinatura.
+2. **Nada sem fonte.** Todo ponto mostra o trecho da fonte e onde ele está (página, ou questão + DOI). Se não conseguiu abrir a fonte, diga isso e pare naquele ponto.
+3. **Não invente dose.** Se a fonte diz "dose padrão" sem miligrama, escreva isso e leve a dúvida ao Fabiano.
+4. **Critério do verde** (`DESPACHO-ENG-026-CANETA-PENDENCIAS.md` §1): reconhecido no protocolo **E** disponível no SUS, por RENAME ou por incorporação vigente que nomeie o fármaco.
+5. **Papel da bula** (FILA-VIVA, precisão de 28/08): apoio à curadoria e alarme de divergência, **nunca fonte** da regra. Ver §4.
+6. **O semáforo não bloqueia** e continua sem vermelho. Não mexa em `backend/app/`.
+7. **Nenhum merge.** Só o Fabiano faz merge, e **não antes de o Blueprint da Render ser desconectado** (previsto para 30/12). Até lá, um merge na `main` pode republicar a Render.
+8. Não toque na demo da Magalu, em `deploy/`, na pasta `~/Developer/PicSaude_Magalu` nem no Mac mini.
+9. O repositório é **público**. Não leve a pasta `agentes/`, dados pessoais nem PDFs das fontes.
+
+## 2. Onde estão as coisas
+
+- **Trabalho:** clone novo em `~/Developer/PicSaude_Semaforo`.
+- **Só leitura:** `~/Developer/PicSaude_Dev.MIGRADO-2026-12-16` (backup). Dali saem os rascunhos soltos e os PDFs em `data/fontes-oficiais/`, que o git ignora. Leia os PDFs pelo caminho completo. **Não altere nada nessa pasta.**
+
+Leia antes de começar: `VAGAO-CURADORIA-SEMAFORO.md`, `PLANO-CURADORIA-PCDT-AUTOMATICA.md` (§2 e §4), `DESPACHO-ENG-026-CANETA-PENDENCIAS.md` (§1) e, do backup, o rascunho e o courier do K21.
+
+## 3. Etapa A: salvar os rascunhos (PR só de docs)
+
+Estes arquivos nunca entraram no git. Copie do backup para `docs/tickets/`, **sem editar o conteúdo**, no branch `docs/resgate-curadoria-2026-09`:
+
+- `RASCUNHO-K21-DUPLO-PCDT-2026.md`, `RASCUNHO-M06-…`, `RASCUNHO-M45-…`, `RASCUNHO-A23-…`, `RASCUNHO-APSO-…`, `RASCUNHO-M02-…`, `RASCUNHO-M08-…`
+- `COURIER-K21-RENAME-ANEXO-III-2026-09-28.md`
+- `VERIFICACAO-P11-EXCLUSOES-J44-I50-2026-09-28.md`
+- `SESSAO-2026-09-28-29-SUPER-INTENSIVO-PCDT.md`
+
+Acrescente ao `data/fontes-oficiais/diretrizes/MANIFEST.md` a entrada da diretriz de refluxo. O manual da sessão diz que ela foi lavrada, mas hoje não está nem na `main` nem no backup:
+- arquivo `fbg-drge-conduta-terapeutica-2024.pdf`
+- sha256 `cd6159fe5380f970b9c7bdafcb1ae3f5f265c2724245a9beb2be3b414807ed6b` (conferido em 29/12)
+- FBG 2024, Arq Gastroenterol 2024;61:e23154, DOI 10.1590/S0004-2803.24612023-154; obtido de espelho, impressão sem camada de texto
+
+Inclua este despacho em `docs/tickets/`. Confira por checksum que as cópias são idênticas aos originais, abra o PR como **rascunho** e siga para a Etapa B sem esperar o merge.
+
+Os outros arquivos soltos (`conceitos-*`, despachos do Kimi, vigília TUSS) **ficam fora**. Liste-os no corpo do PR para o Z decidir.
+
+## 4. Etapa B: o K21 com o Fabiano, um ponto por vez
+
+Antes de apresentar, reabra as fontes e confirme cada citação do rascunho. Se o texto integral da diretriz não abrir no SciELO, leia o PDF como imagem.
+
+Para cada ponto, use este cartão curto, **espere a resposta** e só então passe ao próximo:
+
+> **Ponto N de 7: [assunto]**
+> **Proposta:** …
+> **Protocolo diz:** "…" (questão/página)
+> **SUS:** RENAME p. … / ausente
+> **Bula diz:** … (ou "não conferida, porque …")
+> **Efeito na tela:** hoje … → passa a …
+> **Sua decisão:** aprova, corrige ou deixa pendente?
+
+**Bula:** use a bula profissional do Bulário Eletrônico da Anvisa e registre produto, empresa e data. Procure se a indicação cobre a condição e se a posologia diverge do protocolo. Divergência vira aviso no cartão, não muda a cor. Se o site não abrir, não use bula de blog nem de memória: peça ao Fabiano que baixe o PDF.
+
+**Os sete pontos:**
+
+1. **Omeprazol: verde.** Diretriz Q1/Q3 + RENAME p. 32 e 142.
+2. **Pantoprazol: amarelo.** Merece atenção: hoje existe uma linha-semente dele em K21 (`exaustivo=false`), e a tela fica neutra. Fechar o K21 exige **retirar essa linha**, e o pantoprazol passa a amarelo ("fora do protocolo, confira"). Ele está na diretriz (Q3), mas ausente de toda a RENAME 2024. É muito prescrito, então o Fabiano precisa ver esse efeito antes de decidir.
+3. **Esomeprazol, lansoprazol, rabeprazol e dexlansoprazol: amarelo.** Mesmo motivo.
+4. **Vonoprazana, alginato e baclofeno: amarelo.** Citados na diretriz (Q4, Q11, Q6/Q9), ausentes da RENAME. Antes de propor, procure incorporação vigente que os nomeie para refluxo.
+5. **Bromoprida, domperidona e metoclopramida: sem linha, portanto amarelo.** A diretriz não os indica para DRGE (Q5, recomendação forte).
+6. **Posologia do omeprazol.** O rascunho diz "dose padrão 1×/dia por 4–8 semanas", sem miligrama. Mostre o que a diretriz, a RENAME (cápsulas de 10 e 20 mg) e a bula dizem. A redação final é do Fabiano.
+7. **Fechar o K21 como exaustivo.** Só depois dos seis anteriores. Inclui aceitar a citação por questão + DOI, já que a fonte não tem página. A regra em K21 vale também para K21.0 e K21.9, porque o motor sobe do código específico para a categoria (`cadeia_cid`).
+
+A ausência dos fármacos dos pontos 2, 3 e 4 na RENAME 2024 foi reconferida em 29/12 por busca de texto no PDF inteiro. A mesma busca acha o omeprazol nas páginas 32 e 142.
+
+Registre cada decisão, com as palavras dele e a data, numa seção "Canetas" ao fim do rascunho do K21.
+
+## 5. Etapa C: gravar o que foi assinado (outro PR)
+
+Só com o ponto 7 aprovado. Branch `curadoria/k21-exaustiva`:
+
+- `data/decisao_semaforo.csv` e `data/posologia_sugerida.csv`: exatamente o que foi assinado, com a idade da fonte (2024) no campo `fonte` e `versao` no padrão da casa (`semaforo_k21_exaustiva_v1_2026-12`, ou o mês da assinatura).
+- Atualize o conjunto exato em `test_semaforo_flip_i10_v2.py::test_nenhuma_outra_condicao_touch` e crie a guarda do K21 no molde dos `test_semaforo_flip_*`: omeprazol verde; pantoprazol e um procinético amarelos; K21.0 herdando K21.
+- Rode a suíte de semáforo e posologia e depois a completa. Um teste que falhe por mostrar um conflito clínico volta ao Fabiano, não se ajusta em silêncio.
+- PR em rascunho, com a tabela "ponto, decisão, citação". Publicar na demo é passo separado, do Fabiano.
+
+Se ele deixar algum ponto pendente, **não feche o K21**. Registre e pare: neutro é melhor que cor errada.
+
+## 6. Fim de cada sessão
+
+Acrescente a `docs/tickets/PASSAGEM-CURADORIA-SEMAFORO-PARA-O-Z.md` até 10 linhas: o que foi assinado, o que ficou pendente e por quê, PRs abertos e o próximo passo. O Z volta no início de janeiro e retoma por ali.
+
+## 7. Depois do K21 (ordem sugerida, o Fabiano decide)
+
+1. **J44 (DPOC):** uma decisão só, incluir ou não as duas associações triplas incorporadas em 2024 (`VERIFICACAO-P11`, §4).
+2. **M06 (artrite reumatoide):** PCDT de 2026, elenco inteiro na RENAME.
+3. A23, APSO, M45, M02.3 e M08, conforme os rascunhos.
+
+Não comece a próxima condição na mesma sessão sem ele pedir.
+
+## 8. Comece assim
+
+1. Confirme em 5 linhas o que entendeu.
+2. Faça a Etapa A.
+3. Apresente **só o Ponto 1** e espere.

@@ -1,0 +1,119 @@
+# RASCUNHO K21 DUPLO — semáforo + posologia, da Diretriz FBG de Conduta Terapêutica na DRGE 2024 (para revisão e assinatura)
+
+| Campo | Valor |
+|---|---|
+| **Origem** | Super-intensivo PCDT 28–29/09, R1 (28/09 12:01 BRT), regra (a) — a primeira condição da caneta *"K21 por diretriz"* (P-1 decidido, `PENDENCIAS-CANETA-EM-LOTE-2026-09.md`; padrão F32/F41) |
+| **Rascunhista** | Arquiteto (Z, automação) — **nunca flipa `validado`/`exaustivo`** |
+| **Assinante** | **Fabiano** — único gesto que fecha esta levantura |
+| **Fonte canônica** | **Diretriz brasileira de conduta terapêutica na DRGE — FBG 2024** (Moraes-Filho, Domingues, Chinzon + Conselheiros DRGE Brasil; Arq Gastroenterol 2024;61:e23154, DOI 10.1590/S0004-2803.24612023-154). Estagiada: `data/fontes-oficiais/diretrizes/fbg-drge-conduta-terapeutica-2024.pdf` (sha256 `cd6159fe…`, espelho declarado — ver MANIFEST) |
+| **Idade da fonte** | **2024 — FRESCA** (não é o caso ITU-2003/AMB-2008; a diretriz mais nova já usada pela casa em curadoria de condição) |
+| **Formato de citação** | E-artigo **sem paginação** — citação por **QUESTÃO (Q1–Q12)**, a estrutura numerada da própria diretriz, + DOI. O espelho é impressão sem camada de texto; o conteúdo foi colhido do texto integral oficial. **Desvio do "com página" DECLARADO — sanção é da caneta (§4.5)** |
+| **Estado** | 🟡 Rascunho — aguardando caneta do Fabiano. SEM FLIP |
+
+---
+
+## §1 O elenco oficial — citado por questão
+
+**As drogas de escolha (Q1)**: *"PPIs and competitive potassium-competitive acid
+blockers (PCABs) are the drugs of choice in the treatment of acid reflux"* —
+e o tratamento **não difere entre as formas erosiva e não-erosiva** (sustenta
+o flip de K21 genérico, sem espelhamento de K21.0/K21.9 — §4.3).
+
+**Os seis IBPs, equiparados (Q3)**: omeprazol, lansoprazol, pantoprazol,
+rabeprazol, esomeprazol, dexlansoprazol — *"the difference in clinical
+response between PPIs is not significant"*. Notas: esomeprazol com vantagem
+relativa ~5% de cicatrização (NNT 25 — não significativa); dexlansoprazol com
+liberação dupla e horário flexível.
+
+**Vonoprazan, o PCAB (Q4)**: *"more suitable therapeutic option for the
+treatment of erosive GERD"* — 10 ou 20 mg, 4–8 semanas, 1×/dia independente
+de refeições; +19,6% de cicatrização vs lansoprazol em LA C/D. Nos refratários
+(Q6): cicatrizou 60% dos erosivos refratários a IBP.
+
+**Alginato (Q11)**: *"Alginate is beneficial in symptom control (heartburn and
+regurgitation)"* — +14% de controle sintomático vs IBP isolado/placebo;
+medicamento de resgate, neutraliza o bolso ácido pós-prandial; 4×/dia (Q9).
+
+**Baclofeno (Q6/Q9)**: agonista GABA-B para refluxo documentado após IBP
+otimizado — limitado pelos efeitos adversos.
+
+**Manutenção (Q7)**: contínua (dose plena ou **metade**) OU sob demanda, IBP
+ou PCAB — sem diferença entre as estratégias; individualizar.
+
+**Otimização do IBP (Q6)**: 30–60 min **antes das refeições**; 2×/dia se
+necessário (melhora >50% dos sintomas em 11–35% dos casos).
+
+## §1a Exclusões explícitas citadas (insumo para o 🟡 honesto)
+
+1. **Procinéticos (Q5)**: *"Prokinetics are not indicated for the treatment of
+   GERD"* — **recomendação FORTE** apesar de evidência baixa; nomeia
+   **bromoprida, domperidona, metoclopramida**; cisaprida, o único com
+   eficácia provada, foi retirado (cardiotoxicidade).
+2. **Teste empírico rotineiro de IBP por 8 semanas (Q12)**: só casos
+   selecionados; **contraindicado como via para sintomas extraesofágicos**
+   (tosse, disfonia, globus — investigar fora da medicação).
+3. **Anti-H2**: só aparecem como comparadores, **inferiores aos IBP** (Q1).
+4. **Sucralfato**: ausente da diretriz inteira.
+5. **Cirurgia para sintomas extraesofágicos** (Q10) e dieta low-FODMAP (Q6):
+   não estabelecidas.
+
+## §2 Rows propostas — `data/decisao_semaforo.csv` (proposta; SEM gesto)
+
+O **cruzamento com a RENAME 2024 foi executado NA LAVRATURA** (lição do lote —
+não se adia mais para a sessão de assinatura), contra o PDF estagiado
+(`rename-2024.pdf`, 254 págs., extração pypdf):
+
+| Ativo | Diretriz | RENAME 2024 (extraível) | Row proposta |
+|---|---|---|---|
+| **omeprazol** | Q1/Q3 — droga de escolha | **PRESENTE — básico, 10/20 mg cáps., p. 32 e 142, ATC a02bc01** | 🟢 pronta |
+| pantoprazol · esomeprazol · lansoprazol · rabeprazol · dexlansoprazol | Q3 — equiparados | **AUSENTES** do texto extraível | condicional — §4.1 |
+| vonoprazan | Q4 — "more suitable" (erosiva) | AUSENTE | condicional — §4.2 |
+| alginato | Q11 — benéfico (resgate) | AUSENTE | condicional — §4.1 |
+| baclofeno | Q6/Q9 — refratário | AUSENTE | condicional — §4.1 |
+| bromoprida · domperidona · metoclopramida | **Q5 — NÃO indicados** | — | **sem row** (o portão da exaustividade acende o amarelo com causa) |
+
+> **Limitação declarada do cruzamento**: extração pypdf de tabelas é
+> eventualmente cega (lição fiocruz no próprio MANIFEST). O achado "só
+> omeprazol" vem do componente básico (contexto verificado: p. 32/142 listam
+> "omeprazol 10 mg cápsula básico a02bc01 · 20 mg cápsula básico"); o
+> **componente ESPECIALIZADO da RENAME é documento separado, não estagiado** —
+> é onde IBPs injetáveis/outros podem morar. §4.1 depende disso.
+
+## §3 Rows propostas — `data/posologia_sugerida.csv` (proposta; SEM gesto)
+
+| Ativo | posologia_usual (citável) | Observação |
+|---|---|---|
+| omeprazol | Dose padrão 1×/dia por 4–8 semanas (Q1); sem resposta em 4 semanas → 2×/dia; até 12 semanas e repensar o diagnóstico. Tomar 30–60 min antes das refeições (Q6). | Manutenção: contínua (plena ou metade da dose) OU sob demanda (Q7). |
+| vonoprazan *(se flipar §4.2)* | 10 ou 20 mg, 1×/dia, por 4–8 semanas — independente de refeições (Q4). | Erosiva; 60% de cicatrização nos refratários a IBP (Q6). |
+| alginato *(se flipar §4.1)* | 4×/dia como resgate sintomático (Q9/Q11). | Neutraliza o bolso ácido pós-prandial (Q11). |
+
+## §4 Pontos de decisão — a mesa do Fabiano
+
+1. **A família IBP além do omeprazol** — a régua refinada (DESPACHO-ENG-026 §1:
+   🟢 = protocolo **E** (RENAME ∨ incorporação que nomeie o fármaco)) deixa só
+   o omeprazol pronto. Opções: **(a)** 🟢 só omeprazol, os outros cinco 🟡
+   honesto (padrão fluticasona/J44) — *recomendo, é a régua aplicada com
+   fidelidade*; **(b)** courier antes da caneta: estagiar o **componente
+   especializado da RENAME** e re-cruzar (pequeno, resolve com dado em vez de
+   opção); (c) todos verdes "por equiparância da diretriz" — **viola a régua,
+   não recomendo**.
+2. **Vonoprazan** — recomendado pela diretriz sem RENAME nem incorporação SUS
+   conhecida: 🟡 até incorporação. A régua já diz isso sozinha; fica escrito
+   para a caneta não esquecer.
+3. **K21 genérico × K21.0/K21.9** — a diretriz não diferencia o tratamento
+   entre formas (Q1) → flip de **K21 genérico** é fiel; não há dilema F00
+   aqui (o seletor oferece K21).
+4. **Procinéticos** — exclusão explícita com recomendação FORTE (Q5). Sem row;
+   o amarelo vem do portão. Este § é o registro da razão.
+5. **Formato de citação** — Q1–Q12 + DOI no lugar de página (e-artigo; espelho
+   sem camada de texto, conteúdo do texto integral oficial). A caneta sanciona
+   o formato ao assinar — ou manda courier atrás de um PDF com texto/paginação.
+
+---
+
+**SELF-CHECK (R1, 28/09 12:0x BRT):** 4 citações reabertas e conferidas contra
+o texto integral oficial (segunda leitura independente): **4/4 ✅** — Q1
+drogas de escolha (IBP+PCAB) · Q3 equivalência dos seis IBPs · Q5 procinéticos
+não indicados (recomendação forte) · Q11 alginato benéfico. Cruzamento RENAME
+executado com contexto verificado (p. 32/142). Nenhuma citação foi colada sem
+reabrir a fonte.

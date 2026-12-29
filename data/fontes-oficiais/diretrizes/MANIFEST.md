@@ -37,3 +37,12 @@
 - Diretrizes de tratamento da ABP para Transtorno de Ansiedade Generalizada —
   publicação de 2024, 5 págs. Complemento moderno da AMB 2008.
 - Estagiada pelo arquiteto 13/09 (martelo "Caça a diretriz") para o F41.
+
+## fbg-drge-conduta-terapeutica-2024.pdf
+- sha256: cd6159fe5380f970b9c7bdafcb1ae3f5f265c2724245a9beb2be3b414807ed6b
+- Fonte: Federação Brasileira de Gastroenterologia (FBG) — "Diretriz brasileira
+  de conduta terapêutica na doença do refluxo gastroesofágico (DRGE)",
+  Arq Gastroenterol 2024;61:e23154, DOI 10.1590/S0004-2803.24612023-154
+- PDF obtido de **espelho** (não do SciELO): impressão **sem camada de texto** —
+  leitura humana/por imagem na assinatura. Idade da fonte: 2024.
+- Estagiada em 28/09 para o K21; sha256 reconferido e entrada lavrada em 29/12/2026.
