@@ -129,13 +129,19 @@ reabrir a fonte.
 |---|---|---|---|---|
 | 1. Omeprazol | ⏳ **PENDENTE**, SEM CONEXÃO | "C: deixe pendente" | 29/12/2026 | Falta a bula profissional: a busca do Bulário Eletrônico da Anvisa não trouxe resultado. Protocolo (Q1/Q3) e RENAME 2024 (p. 32 e 142 do PDF) conferidos |
 | 2. Pantoprazol | ✔️ **AMARELO**, "não consta na RENAME 2024" | "A" (opção "A: aprovo o amarelo") | 29/12/2026 | Na diretriz (Q3, comentário); ausente das 254 páginas da RENAME 2024 e da lista de recomendações da CONITEC de 17/12/2026. Bula não conferida (busca da Anvisa falhou); o amarelo não depende dela |
+| 1. Omeprazol (reapresentado sob a v4) | ✔️ **VERDE** | "A" (opção "A: aprovo os dois. Mantenho o K21 pela diretriz e aprovo o omeprazol verde") | 29/12/2026 | Diretriz FBG 2024 (Q1/Q3, DOI 10.1590/S0004-2803.24612023-154) + RENAME 2024 (p. 32 e 142 do PDF). Bula não conferida |
 
-Enquanto o Ponto 1 estiver pendente, o K21 **não fecha** (§1-A, item 4).
+O K21 só fecha com o Ponto 7 aprovado.
 
 **Mudança de regra (Fabiano, 29/12/2026):** "a base volta ser CID + Conitec. Bula é
 só alarme." (despacho v4). A falta da bula deixa de travar o Ponto 1, que será
 reapresentado. O registro acima fica como foi feito, sob a v3. O Ponto 2 não muda:
 o amarelo não dependia da bula.
+
+**Base do K21, confirmada no Ponto 1:** a diretriz brasileira da especialidade (FBG
+2024), porque a Conitec não tem protocolo de refluxo. A coluna `fonte` deve declarar
+isso. Foi aceita a ligação pelo nome da doença: CID-10 K21, "Doença de refluxo
+gastroesofágico" = diretriz, "doença do refluxo gastroesofágico".
 
 **Condições do Ponto 2, a cumprir só no fechamento (Etapa C):** retirar a
 linha-semente `K21 × pantoprazol` (se ficar, acende verde) e levar ao Ponto 7 o
