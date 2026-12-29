@@ -130,6 +130,7 @@ reabrir a fonte.
 | 1. Omeprazol | ⏳ **PENDENTE**, SEM CONEXÃO | "C: deixe pendente" | 29/12/2026 | Falta a bula profissional: a busca do Bulário Eletrônico da Anvisa não trouxe resultado. Protocolo (Q1/Q3) e RENAME 2024 (p. 32 e 142 do PDF) conferidos |
 | 2. Pantoprazol | ✔️ **AMARELO**, "não consta na RENAME 2024" | "A" (opção "A: aprovo o amarelo") | 29/12/2026 | Na diretriz (Q3, comentário); ausente das 254 páginas da RENAME 2024 e da lista de recomendações da CONITEC de 17/12/2026. Bula não conferida (busca da Anvisa falhou); o amarelo não depende dela |
 | 1. Omeprazol (reapresentado sob a v4) | ✔️ **VERDE** | "A" (opção "A: aprovo os dois. Mantenho o K21 pela diretriz e aprovo o omeprazol verde") | 29/12/2026 | Diretriz FBG 2024 (Q1/Q3, DOI 10.1590/S0004-2803.24612023-154) + RENAME 2024 (p. 32 e 142 do PDF). Bula não conferida |
+| 3. Esomeprazol, lansoprazol, rabeprazol e dexlansoprazol | ✔️ **AMARELO** para os quatro, "não consta na RENAME 2024" | "A" (opção "A: aprovo os quatro em amarelo") | 29/12/2026 | Na diretriz (Q3, comentário); os quatro ausentes das 254 páginas da RENAME 2024 e da lista de recomendações da CONITEC de 17/12/2026. Bula não conferida. Sem linha-semente a retirar |
 
 O K21 só fecha com o Ponto 7 aprovado.
 
