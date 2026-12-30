@@ -1,21 +1,20 @@
 codigo_cid,condicao_nome,principio_ativo,fonte,status_curadoria,validado_por,versao,exaustivo
-I10,Hipertensão arterial,hidroclorotiazida,"RENAME 2024 (p. 45, 138) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,furosemida,"RENAME 2024 (p. 44, 137) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,espironolactona,"RENAME 2024 (p. 44, 135) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,captopril,"RENAME 2024 (p. 42, 128) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,enalapril,"RENAME 2024 (p. 45, 140) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,losartana,"RENAME 2024 (p. 45, 140) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,valsartana,"RENAME 2024 (p. 46, 212) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,anlodipino,"RENAME 2024 (p. 41, 127) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,nifedipino,"RENAME 2024 (p. 45, 141) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,verapamil,"RENAME 2024 (p. 43, 133) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,atenolol,"RENAME 2024 (p. 41, 126) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,propranolol,"RENAME 2024 (p. 43, 133) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,metoprolol,"RENAME 2024 (p. 46, 144) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,carvedilol,"RENAME 2024 (p. 42, 128) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,metildopa,"RENAME 2024 (p. 45, 141) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,hidralazina,"RENAME 2024 (p. 43, 131) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
-I10,Hipertensão arterial,doxazosina,"RENAME 2024 (p. 45, 141) + Diretrizes Brasileiras de HAS 2020 (SBC/SBH/SBN)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v2_2026-09,true
+I10,Hipertensão arterial,hidroclorotiazida,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 45, 138)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,furosemida,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 44, 137)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,espironolactona,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 44, 135)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,captopril,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 42, 128)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,enalapril,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 45, 140)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,losartana,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 45, 140)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,anlodipino,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 41, 127)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,nifedipino,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 45, 141)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,verapamil,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 43, 133)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,atenolol,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 41, 126)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,propranolol,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 43, 133)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,metoprolol,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 46, 144)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,carvedilol,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 42, 128)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,metildopa,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 45, 141)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,hidralazina,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 43, 131)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
+I10,Hipertensão arterial,doxazosina,"PCDT Hipertensão Arterial Sistêmica 2025 (Port. SECTICS/MS 49/2025, Quadro 13, p. 41) + RENAME 2024 (p. 45, 141)",validado,Fabiano Tonaco Borges,semaforo_i10_exaustiva_v3_2026-12,true
 E11,Diabetes mellitus tipo 2,metformina,"PCDT DM2 2026 (Port. SCTIE/MS 13/2026, Quadros 15/18) + RENAME 2024",validado,Fabiano Tonaco Borges,semaforo_e11_exaustiva_v1_2026-08,true
 E11,Diabetes mellitus tipo 2,glibenclamida,"PCDT DM2 2026 (Port. SCTIE/MS 13/2026, Quadros 15/18) + RENAME 2024",validado,Fabiano Tonaco Borges,semaforo_e11_exaustiva_v1_2026-08,true
 E11,Diabetes mellitus tipo 2,gliclazida,"PCDT DM2 2026 (Port. SCTIE/MS 13/2026, Quadros 15/18) + RENAME 2024",validado,Fabiano Tonaco Borges,semaforo_e11_exaustiva_v1_2026-08,true
