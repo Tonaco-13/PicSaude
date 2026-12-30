@@ -21,6 +21,17 @@ O que mudou (v2):
 
 Varredura e listas completas: SESSAO-2026-09-05-06-AGENDA-WEEKEND.md
 (sementes da R1) e o corpo da PR.
+
+v3 — DECISÃO DO FABIANO, 30/12/2026: a valsartana isolada sai do verde
+----------------------------------------------------------------------
+Elenco: 17 → 16. O PCDT de Hipertensão (Port. SECTICS/MS 49/2025) não lista a
+valsartana no Quadro 13 (p. 41); o nome só aparece em "sacubitril valsartana"
+(p. 54 e 73). As páginas da RENAME 2024 que a row citava (46 e 212) também são
+só dessa associação, para insuficiência cardíaca — a row emprestava à molécula
+isolada a página de outro produto. A associação segue 🟢 em I50.
+
+Fonte das 16 rows, também por decisão do Fabiano: passa a citar o PCDT de 2025
+(Quadro 13, p. 41) + a página da RENAME, no lugar da diretriz SBC 2020.
 """
 from __future__ import annotations
 
@@ -38,12 +49,12 @@ from app.domain.semaforo_decisao import (
 
 _CSV = Path(__file__).resolve().parents[3] / "data" / "decisao_semaforo.csv"
 _POS = Path(__file__).resolve().parents[3] / "data" / "posologia_sugerida.csv"
-_V = "semaforo_i10_exaustiva_v2_2026-09"
+_V = "semaforo_i10_exaustiva_v3_2026-12"
 
 _ELENCO = [
     "hidroclorotiazida", "furosemida", "espironolactona", "captopril",
-    "enalapril", "losartana", "valsartana", "anlodipino", "nifedipino",
-    "verapamil", "atenolol", "propranolol", "metoprolol", "carvedilol",
+    "enalapril", "losartana", "anlodipino", "nifedipino", "verapamil",
+    "atenolol", "propranolol", "metoprolol", "carvedilol",
     "metildopa", "hidralazina", "doxazosina",
 ]
 
@@ -58,12 +69,31 @@ def test_elenco_estrito_acende_verde():
         assert _av("I10", ativo).sinal == SINAL_VERDE, ativo
 
 
-def test_elenco_tem_pagina_da_rename_na_fonte():
+def test_elenco_i10_tem_exatamente_16_farmacos():
+    """O CSV e o elenco assinado são o mesmo conjunto, todo ele na v3."""
+    with _CSV.open(encoding="utf-8") as f:
+        i10 = [r for r in csv.DictReader(f) if r["codigo_cid"] == "I10"]
+    assert len(i10) == 16
+    assert {r["principio_ativo"] for r in i10} == set(_ELENCO)
+    assert {r["versao"] for r in i10} == {_V}
+
+
+def test_valsartana_isolada_amarela_em_i10_e_associacao_verde_em_i50():
+    """Decisão de 30/12/2026: a página da associação não vale para a isolada."""
+    a = _av("I10", "valsartana")
+    assert a.sinal == SINAL_AMARELO
+    assert a.causa == "ausente_lista_exaustiva"
+    assert _av("I10", "Valsartana 160 mg").sinal == SINAL_AMARELO
+    assert _av("I50", "sacubitril + valsartana").sinal == SINAL_VERDE
+
+
+def test_elenco_cita_pcdt_2025_e_pagina_da_rename_na_fonte():
     aprovados, _, _ = carregar_regras(str(_CSV))
     for ativo in _ELENCO:
         fonte = aprovados[(canon_cid("I10"), canon_ativo(ativo))].fonte
         assert "RENAME 2024 (p." in fonte, ativo
-        assert "SBC" in fonte, ativo  # coadjuvante preservada
+        assert "Port. SECTICS/MS 49/2025, Quadro 13, p. 41" in fonte, ativo
+        assert "SBC" not in fonte, ativo  # a diretriz de 2020 saiu na v3
 
 
 def test_excomungadas_amarelo_com_causa():
@@ -82,7 +112,7 @@ def test_casos_de_demo_preservados():
     assert _av("E11", "dapagliflozina").sinal == SINAL_VERDE
 
 
-def test_proveniencia_v2_assinada():
+def test_proveniencia_v3_assinada():
     aprovados, _, _ = carregar_regras(str(_CSV))
     prov = aprovados[(canon_cid("I10"), canon_ativo("losartana"))]
     assert prov.versao == _V
