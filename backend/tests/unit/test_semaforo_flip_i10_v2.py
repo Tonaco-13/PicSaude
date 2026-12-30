@@ -138,6 +138,11 @@ def test_nenhuma_outra_condicao_touch():
     As três decisões da mesma caneta que NÃO mexem em dado (A1 B92 fora, A3
     valproato mantém, A5 romosozumabe mantém) não aparecem aqui por não terem
     o que aparecer — estão resolvidas no PENDENCIAS.
+
+    30/12 (CANETA K21, decisão do Fabiano "Fecho e espero o texto"): de trinta
+    e cinco para TRINTA E SEIS. O refluxo deixa de ser semente. `K21.0` tem uma
+    row (hidróxido de alumínio) e NÃO aparece aqui: ele herda a exaustividade
+    de K21. Guarda em `test_semaforo_flip_k21.py`.
     """
     _, cids, _ = carregar_regras(str(_CSV))
     assert cids == {
@@ -151,6 +156,8 @@ def test_nenhuma_outra_condicao_touch():
         "B37.3", "N73", "N76.0",
         # os dois espelhos da caneta de 28/09 (ENG-026 A2 e A4)
         "F00", "A53",
+        # a caneta de 30/12 (refluxo)
+        "K21",
     }
     assert _av("E11", "metformina").sinal == SINAL_VERDE
     assert _av("J45", "beclometasona").sinal == SINAL_VERDE
