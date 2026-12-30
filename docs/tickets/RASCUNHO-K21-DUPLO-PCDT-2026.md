@@ -134,6 +134,7 @@ reabrir a fonte.
 | 4. Vonoprazana, alginato, baclofeno e buspirona | ✔️ **AMARELO** para os quatro, "não consta na RENAME 2024" | "Aprovo os quatro. Registro os três e a buspirona em amarelo, 'não consta na RENAME 2024'; trago o Ponto 5" | 30/12/2026 | Na diretriz: vonoprazana (Q4), alginato (Q11), baclofeno (Q6/Q9), buspirona (Q9, condicional, evidência fraca; não estava no rascunho). Os quatro ausentes da RENAME 2024. Lista da CONITEC de 17/12/2026: só o baclofeno oral aparece, "Não incorporar", para espasticidade (Port. SCTIE/MS 25/2022). Bula não conferida. Sem linha-semente a retirar |
 | 5. Bromoprida, domperidona e metoclopramida | ✔️ **SEM LINHA** (amarelos no fechamento, "fora do protocolo") | "Aprovo sem linha. Registro os três sem linha no K21, amarelos no fechamento, e trago só o Ponto 6" | 30/12/2026 | Diretriz Q5: "Prokinetics are not indicated for the treatment of GERD" (recomendação forte, evidência baixa). Ressalva mostrada a ele: a Q9 cita a classe no refluxo não ácido, caso a caso (condicional, evidência fraca). Metoclopramida está na RENAME 2024 (p. 28 e 132 do PDF); as outras duas, não. Bula não conferida |
 | 6. Dose do omeprazol | ✔️ **SEM SUGESTÃO DE DOSE** (nenhuma linha K21 em `posologia_sugerida.csv`) | "Sem sugestão de dose. Não gravo dose no K21; o campo segue vazio para o prescritor. Trago o Ponto 7" | 30/12/2026 | A diretriz diz "a standard dose of PPI administered once daily for a period of 4 to 8 weeks" (Q1), sem miligrama. A RENAME 2024 traz cápsulas de 10 e 20 mg, sem dizer a dose para refluxo. Precedente: `REGISTRO-J44-NONA-ROW-SEM-DOSE.md` |
+| 7, parte 1. Hidróxido de alumínio | ✔️ **VERDE só em K21.0**; amarelo em K21 e K21.9 | "Verde só em K21.0. Registro verde só no refluxo com esofagite; no K21 e K21.9, amarelo. Trago a parte 2" | 30/12/2026 | Conitec, Relatório nº 833 (maio/2023, p. 8): "Tratamento de gastrite, úlceras gástricas e duodenais e esofagite de refluxo"; Port. SECTICS/MS 43/2023; RENAME 2024 (p. 30 e 239 do PDF), suspensão oral 60 mg/mL. Bula não conferida |
 
 O K21 só fecha com o Ponto 7 aprovado.
 
@@ -154,7 +155,12 @@ texto do amarelo, que hoje diria "fora do protocolo".
 **Achado para o Ponto 7:** o hidróxido de alumínio 60 mg/mL, suspensão oral, foi
 incorporado para "gastrite, úlceras gástricas e duodenais e esofagite de refluxo"
 (Port. SECTICS/MS 43/2023, Rel. 833; RENAME 2024, p. 239 do PDF). A diretriz não o
-cita no texto. Com o K21 fechado, ele ficaria amarelo. Sem decisão.
+cita no texto. Decidido em 30/12/2026 (tabela acima).
+
+**Equivalência aceita no Ponto 7, parte 1:** "esofagite de refluxo" (Conitec) =
+"Doença de refluxo gastroesofágico com esofagite" (CID-10, K21.0). Só esse código.
+Limites mostrados a ele: o relatório o descreve como coadjuvante (p. 15), e o motor
+não separa a suspensão, que foi a incorporada, dos comprimidos.
 
 **Fonte CONITEC consultada:** `recomendacoesdaconitec_20261217.xlsx` (gov.br),
 sha256 `09258f74e2422c96755e63df7753578be1a0b371e084bf264a3b6980d9a45810`,
