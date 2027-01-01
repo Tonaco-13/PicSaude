@@ -4,9 +4,9 @@ tests/browser/test_faq_abertura.py — FAQ da abertura (module, 03/09).
 O QUE ESTE ARQUIVO PROVA
 ------------------------
 A abertura ganhou a seção "Perguntas de quem acabou de chegar", logo depois
-de Princípios: 9 entradas em `<details>`/`<summary>`, accordion NATIVO.
+de Princípios: 13 entradas em `<details>`/`<summary>`, accordion NATIVO.
 
-1. As 9 perguntas existem — e existem no HTML SERVIDO, antes de qualquer
+1. As 13 perguntas existem — e existem no HTML SERVIDO, antes de qualquer
    script rodar. Contadas na resposta crua do servidor, não no DOM montado.
 2. Abrem SEM JavaScript. Aqui a prova é literal: um contexto de navegador
    com `java_script_enabled=False` abre a página, clica no `<summary>` e o
@@ -31,7 +31,7 @@ from playwright.sync_api import expect, Page
 
 _TIMEOUT_MS = 15_000
 
-_QUANTAS_PERGUNTAS = 9
+_QUANTAS_PERGUNTAS = 13
 
 # `<details class="faq-item" ...>` — a marcação de cada entrada da FAQ.
 _RE_ITEM = re.compile(r"<details[^>]*\bclass=[\"'][^\"']*\bfaq-item\b", re.I)
@@ -45,8 +45,8 @@ def _html_da_abertura(app_demo: str) -> str:
     return resposta.text
 
 
-def test_a_faq_tem_nove_perguntas_no_html_servido(app_demo):
-    """As 9 entradas chegam prontas do servidor — nada é montado por script."""
+def test_a_faq_tem_treze_perguntas_no_html_servido(app_demo):
+    """As 13 entradas chegam prontas do servidor — nada é montado por script."""
     html = _html_da_abertura(app_demo)
 
     itens = _RE_ITEM.findall(html)
