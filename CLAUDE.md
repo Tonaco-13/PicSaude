@@ -597,6 +597,22 @@ Custódia: `prestador_exame → paciente | prescritor`
 Origem: responsável técnico (patologista / bioquímico / médico laboratorista)
 Ciência: opera no nível do laudo inteiro (exceção documentada ao núcleo)
 
+**Posse única (decisão do Fabiano, 01/01/2027; migração `c5f2a9d81e64`).**
+`laudo_custodia` e `atestado_custodia` ganharam `encerrada_em` e a mesma forma
+do exame (J.10-CORE): posse atual ⇔ `encerrada_em IS NULL`.
+- **Invariante de banco:** no máximo UMA custódia ATIVA por `(laudo_id, item_id)`
+  e por `atestado_id`, por índice único parcial nos dois dialetos. Com isso,
+  **todo objeto com custódia tem a trava**.
+- **Choke-points:** `laudos.py::transferir_posse_laudo` (motivo `liberacao`) e
+  `atestados.py::transferir_posse_atestado` (motivo `emissao`): fecham a
+  anterior, abrem a nova e emitem `custodia_transferida`, atômico.
+- `liberar` abria custódia **sem** emitir `custodia_transferida`, bug pelo §2;
+  corrigido ao passar pelo choke-point. Laudos liberados antes não ganham o
+  evento retroativo: o ledger não inventa passado.
+
+Guarda executável: `tests/unit/test_posse_unica_laudo_atestado.py` (SQLite) e
+`tests/integration/test_posse_unica_laudo_atestado.py` (PostgreSQL).
+
 > Arquitetura completa em `docs/ARQUITETURA_LAUDO.md`
 
 ### Estados do módulo de Atestado (objeto sanitário MONOLÍTICO)
@@ -616,6 +632,7 @@ Regras fundamentais:
 - CPF do paciente **obrigatório** no digital; sentinela `00000000000` no físico
 - `dias_afastamento` é opcional (nem todo atestado afasta — ex.: comparecimento)
 - Custódia única: `prescritor → paciente` (emissão); físico não gera custódia
+- Posse única garantida pelo banco (migração `c5f2a9d81e64`; ver módulo de Laudo)
 - Validação pública neutra (`GET /public/atestados/{proto}`): confirma existência/
   assinatura/vigência **sem** vazar finalidade, CID, indicação ou identidade
 

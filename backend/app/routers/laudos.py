@@ -849,6 +849,64 @@ def assinar_laudo(
 
 
 # ---------------------------------------------------------------------------
+# Choke-point de posse do laudo — espelho do J.10-CORE (exame) e COER-2 (receita)
+# ---------------------------------------------------------------------------
+
+# Rótulo CANÔNICO por caminho (CLAUDE.md §3).
+MOTIVOS_CUSTODIA_LAUDO = frozenset({
+    "liberacao",   # POST /laudos/{p}/liberar: prestador → paciente
+})
+
+
+def transferir_posse_laudo(
+    conn, laudo_id: int,
+    de: str, de_id: Optional[str],
+    para: str, para_id: Optional[str],
+    motivo: str, agora: str,
+    *, instance_id: str,
+    cedente: str, detentor: str,
+    extra_payload: Optional[dict] = None,
+) -> None:
+    """Ponto ÚNICO de mudança de posse do laudo. Na mesma transação:
+    fecha a posse ativa, abre a nova e emite `custodia_transferida`.
+
+    `cedente`/`detentor` são os valores das COLUNAS `de`/`para`, que guardam o
+    papel para o cidadão e o CNPJ para o prestador; `de`/`de_id`/`para`/`para_id`
+    são os pares semânticos do ledger. Separados pelo mesmo motivo do exame: ver
+    `pedidos_exame.py::transferir_posse_exame`.
+
+    Opera no laudo inteiro (`item_id` NULL), o único nível que existe hoje.
+    """
+    if motivo not in MOTIVOS_CUSTODIA_LAUDO:
+        raise ValueError(
+            f"motivo de custódia '{motivo}' não é canônico. "
+            f"Conhecidos: {sorted(MOTIVOS_CUSTODIA_LAUDO)}"
+        )
+    # Os campos canônicos por último: detalhe livre nunca os sobrescreve.
+    dados = {
+        **(extra_payload or {}),
+        "de": de, "de_id": de_id,
+        "para": para, "para_id": para_id,
+        "nivel": "laudo", "motivo": motivo,
+    }
+    conn.execute(
+        "UPDATE laudo_custodia SET encerrada_em = ? "
+        "WHERE laudo_id = ? AND item_id IS NULL AND encerrada_em IS NULL",
+        (agora, laudo_id),
+    )
+    conn.execute(
+        """
+        INSERT INTO laudo_custodia
+          (laudo_id, item_id, de, para, transferido_em, encerrada_em, dados_json)
+        VALUES (?, NULL, ?, ?, ?, NULL, ?)
+        """,
+        (laudo_id, cedente, detentor, agora, json.dumps(dados, ensure_ascii=False)),
+    )
+    _evento(conn, laudo_id, "custodia_transferida", dados, agora,
+            instance_id=instance_id)
+
+
+# ---------------------------------------------------------------------------
 # POST /laudos/{protocolo}/liberar
 # Transição: assinado → liberado
 # Cria custódia: prestador → paciente
@@ -906,24 +964,21 @@ def liberar_laudo(
             (laudo["id"],),
         )
 
-        conn.execute(
-            """
-            INSERT INTO laudo_custodia (laudo_id, item_id, de, para, transferido_em, dados_json)
-            VALUES (?, NULL, ?, 'paciente', ?, ?)
-            """,
-            (
-                laudo["id"],
-                cnpj_prestador,
-                agora,
-                json.dumps({"cnpj_prestador": cnpj_prestador}, ensure_ascii=False),
-            ),
-        )
-
         instance_id = get_instance_id_conn(conn)
         _evento(conn, laudo["id"], "laudo_liberado", {
             "cnpj_prestador": cnpj_prestador,
             "liberado_por":   papel,
         }, agora, protocolo=laudo["protocolo"], instance_id=instance_id)
+
+        transferir_posse_laudo(
+            conn, laudo["id"],
+            "prestador_exame", cnpj_prestador,
+            "paciente", _cpf_paciente_laudo(conn, protocolo),
+            "liberacao", agora,
+            instance_id=instance_id,
+            cedente=cnpj_prestador, detentor="paciente",
+            extra_payload={"cnpj_prestador": cnpj_prestador},
+        )
 
         return {"protocolo": protocolo, "status": "liberado"}
 

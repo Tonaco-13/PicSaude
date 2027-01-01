@@ -186,15 +186,19 @@ CREATE TABLE {objeto}_custodia (
     de             TEXT NOT NULL,   -- papel ou CNPJ/CNS do cedente
     para           TEXT NOT NULL,   -- papel ou CNPJ/CNS do receptor
     transferido_em DATETIME DEFAULT (datetime('now')),
+    encerrada_em   DATETIME,        -- NULL = posse ATIVA
     dados_json     TEXT             -- contexto adicional (JSON)
 );
+-- + índice único parcial: no máximo UMA posse ativa por ({objeto}_id, item_id)
 ```
 
 **Invariantes:**
+- Posse atual ⇔ `encerrada_em IS NULL`, única por `({objeto}_id, item_id)`, garantida pelo banco nos dois dialetos (CLAUDE.md §3)
+- Toda transferência passa por um choke-point: fecha a anterior, abre a nova e emite `custodia_transferida`, na mesma transação
 - `item_id = NULL` → custódia do objeto inteiro
 - `item_id = X` → custódia de item específico
 - Custódia não é registrada para fluxo físico (`tipo_emissao = 'fisico'`)
-- Toda transferência é INSERT — nunca UPDATE ou DELETE
+- Toda transferência é INSERT; na linha anterior só se preenche `encerrada_em`. Nunca DELETE
 
 ### Atores padrão
 
@@ -444,7 +448,7 @@ Antes de abrir qualquer ticket de implementação de novo objeto, verificar:
 - [ ] Tabela principal com `protocolo`, `status`, `tipo_emissao`, `origem_id`, `assinatura_hash`
 - [ ] Tabela de itens com `status_item` próprio
 - [ ] Tabela de eventos (ledger imutável)
-- [ ] Tabela de custódia
+- [ ] Tabela de custódia, com `encerrada_em` e índice único de posse ativa nos dois dialetos
 
 ### Contrato de API
 - [ ] `POST /{objeto}s` — emissão digital

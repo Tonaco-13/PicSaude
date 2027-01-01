@@ -16,6 +16,11 @@ class LaudoCustodia(Base):
 
     REGRA: sem registros para fluxo físico (encerrado_fisico).
     Custódia do LAUDO começa no prestador — diferente de prescrição e exame.
+
+    POSSE ATUAL (migração `c5f2a9d81e64`): posse atual ⇔ `encerrada_em IS NULL`,
+    no máximo UMA por `(laudo_id, item_id)`, garantida por índice único parcial
+    nos dois dialetos. Toda escrita passa por
+    `routers/laudos.py::transferir_posse_laudo`.
     """
 
     __tablename__ = "laudo_custodia"
@@ -26,4 +31,6 @@ class LaudoCustodia(Base):
     de              = Column(String(100), nullable=False)
     para            = Column(String(100), nullable=False)
     transferido_em  = Column(DateTime, server_default=func.now(), nullable=False)
+    # NULL = posse ATIVA; índice único parcial garante no máximo uma.
+    encerrada_em    = Column(DateTime, nullable=True)
     dados_json      = Column(Text, nullable=True)
