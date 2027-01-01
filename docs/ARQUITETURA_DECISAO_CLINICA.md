@@ -103,7 +103,7 @@ O sinal é **discreto** (um ponto colorido junto ao fármaco) e **não-bloqueant
 | Sinal | Significado | Quando acende |
 |---|---|---|
 | 🟢 **Perfeito** | escolha coerente | em condição **exaustiva**, o fármaco consta na lista **completa** do PCDT |
-| 🟡 **Atenção** | fora do protocolo | em condição **exaustiva**, o fármaco **não** consta na lista completa — confira |
+| 🟡 **Atenção** | fora da lista validada | em condição **exaustiva**, o fármaco **não** consta na lista completa — confira |
 | **(silêncio) Neutro** | sem julgamento | condição **sem curadoria exaustiva** → o semáforo se cala (nem 🟢) |
 | 🔴 **Alerta** | perigo real | **contraindicação** (fármaco-doença, alergia, interação) — **Fase 2** |
 

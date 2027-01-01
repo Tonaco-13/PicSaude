@@ -141,7 +141,7 @@ def test_e11_dpp4_fora_do_protocolo_amarelo():
     a = _av("E11", "sitagliptina")
     assert a.sinal == SINAL_AMARELO
     assert a.causa == "ausente_lista_exaustiva"
-    assert "fora do protocolo" in a.motivo
+    assert "fora da lista validada" in a.motivo
 
 
 def test_j45_teoﬁlina_e_montelucaste_amarelo():
