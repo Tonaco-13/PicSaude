@@ -109,9 +109,13 @@ Estados terminais: `cancelado · expirado · encerrada_localmente`.
 
 ### Tabela `atestado_custodia`
 
-`id · atestado_id (FK) · de · para · transferido_em · dados_json`
+`id · atestado_id (FK) · de · para · transferido_em · encerrada_em · dados_json`
 
 Sem `item_id` (objeto monolítico). Transição única na emissão: **prescritor → paciente**.
+
+**Posse única** (migração `c5f2a9d81e64`): no máximo uma linha com
+`encerrada_em IS NULL` por atestado, garantida por índice único parcial. Toda
+escrita passa por `routers/atestados.py::transferir_posse_atestado`.
 
 > **Registro no ledger:** `atestado_eventos` entra em `_TABELAS_LEDGER` (triggers que
 > proíbem UPDATE/DELETE) e em `_LEDGER_SCHEMA` (`ledger.py`).

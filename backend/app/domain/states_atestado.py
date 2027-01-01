@@ -70,6 +70,9 @@ EVENTOS_ATESTADO: frozenset[str] = frozenset({
     "atestado_impresso",       # fluxo físico — ato de impressão
     "encerrada_localmente",    # fluxo físico — status terminal (mesmo nome da prescrição)
     "custodia_transferida",    # transferência de posse (emissão: prescritor → paciente)
+    # Migração `c5f2a9d81e64`: linha superada pelo modelo de posse atual.
+    # Emitido PELA MIGRAÇÃO, nunca no caminho clínico (espelho do exame).
+    "custodia_reconciliada_data_fix",
 })
 
 # ---------------------------------------------------------------------------

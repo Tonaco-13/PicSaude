@@ -428,6 +428,58 @@ def _validade_de(data_documento: str, dias: Optional[int]) -> Optional[str]:
 
 
 # ---------------------------------------------------------------------------
+# Choke-point de posse do atestado — espelho do J.10-CORE (exame) e COER-2 (receita)
+# ---------------------------------------------------------------------------
+
+# Rótulo CANÔNICO por caminho (CLAUDE.md §3).
+MOTIVOS_CUSTODIA_ATESTADO = frozenset({
+    "emissao",   # POST /atestados: prescritor → paciente
+})
+
+
+def transferir_posse_atestado(
+    conn, atestado_id: int,
+    de: str, de_id: Optional[str],
+    para: str, para_id: Optional[str],
+    motivo: str, agora: str,
+    *, instance_id: str,
+) -> None:
+    """Ponto ÚNICO de mudança de posse do atestado. Na mesma transação:
+    fecha a posse ativa, abre a nova e emite `custodia_transferida`.
+
+    Quem cede a posse é o ator do evento. Sem `item_id`: objeto monolítico.
+    """
+    if motivo not in MOTIVOS_CUSTODIA_ATESTADO:
+        raise ValueError(
+            f"motivo de custódia '{motivo}' não é canônico. "
+            f"Conhecidos: {sorted(MOTIVOS_CUSTODIA_ATESTADO)}"
+        )
+    dados = {
+        "de": de, "de_id": de_id,
+        "para": para, "para_id": para_id,
+        "motivo": motivo,
+    }
+    conn.execute(
+        "UPDATE atestado_custodia SET encerrada_em = ? "
+        "WHERE atestado_id = ? AND encerrada_em IS NULL",
+        (agora, atestado_id),
+    )
+    conn.execute(
+        """
+        INSERT INTO atestado_custodia
+          (atestado_id, de, para, transferido_em, encerrada_em, dados_json)
+        VALUES (?, ?, ?, ?, NULL, ?)
+        """,
+        (atestado_id, de, para, agora, json.dumps(dados, ensure_ascii=False)),
+    )
+    registrar_evento_ledger(
+        conn, objeto_tipo="atestado", objeto_id=atestado_id,
+        tipo_evento="custodia_transferida", instance_id=instance_id,
+        payload=dados, ator_tipo=de, ator_id=de_id,
+    )
+
+
+# ---------------------------------------------------------------------------
 # POST /atestados — emissão digital
 # ---------------------------------------------------------------------------
 
@@ -535,19 +587,11 @@ def criar_atestado(
                          instance_id=instance_id)
 
         # Custódia prescritor → paciente (o atestado é entregue ao paciente).
-        conn.execute(
-            """
-            INSERT INTO atestado_custodia (atestado_id, de, para, transferido_em, dados_json)
-            VALUES (?, 'prescritor', 'paciente', ?, ?)
-            """,
-            (atestado_id, agora, json.dumps(
-                {"de_id": cns, "para_id": cpf, "motivo": "emissao"}, ensure_ascii=False)),
-        )
-        registrar_evento_ledger(
-            conn, objeto_tipo="atestado", objeto_id=atestado_id,
-            tipo_evento="custodia_transferida", instance_id=instance_id,
-            payload={"de": "prescritor", "para": "paciente", "para_id": cpf},
-            ator_tipo="prescritor", ator_id=cns,
+        transferir_posse_atestado(
+            conn, atestado_id,
+            "prescritor", cns, "paciente", cpf,
+            "emissao", agora,
+            instance_id=instance_id,
         )
 
     # CATÁLOGO — camada suave. Consultada DEPOIS da escrita, de propósito: o

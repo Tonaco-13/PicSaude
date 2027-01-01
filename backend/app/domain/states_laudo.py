@@ -135,6 +135,9 @@ EVENTOS_LAUDO: frozenset[str] = frozenset({
     # derivada da abertura" —, nunca uma "ciência" anunciando fato que não
     # ocorreu (a lição do `pedido_agendado` fantasma do J.7).
     "laudo_aberto_paciente",  # cidadão abriu o laudo (carimba laudos.aberto_em)
+    # Migração `c5f2a9d81e64`: linha superada pelo modelo de posse atual.
+    # Emitido PELA MIGRAÇÃO, nunca no caminho clínico (espelho do exame).
+    "custodia_reconciliada_data_fix",
 })
 
 # ---------------------------------------------------------------------------

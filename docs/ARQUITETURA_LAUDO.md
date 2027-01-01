@@ -116,8 +116,14 @@ item_id         INTEGER REFERENCES laudo_itens(id)  -- NULL = laudo inteiro
 de              TEXT NOT NULL   -- ex: 'prestador', CNPJ do lab
 para            TEXT NOT NULL   -- ex: 'paciente', CNS do prescritor
 transferido_em  DATETIME
+encerrada_em    DATETIME        -- NULL = posse ATIVA
 dados_json      TEXT
 ```
+
+**Posse única** (migração `c5f2a9d81e64`): no máximo uma linha ativa por
+`(laudo_id, item_id)`, garantida por índice único parcial. Toda escrita passa por
+`routers/laudos.py::transferir_posse_laudo`, que fecha a posse anterior, abre a
+nova e emite `custodia_transferida` na mesma transação.
 
 ---
 
@@ -269,7 +275,7 @@ criado_em             DATETIME DEFAULT (datetime('now'))
 
 ```
 laudo_eventos         id, laudo_id, tipo_evento, dados_json, criado_em
-laudo_custodia        id, laudo_id, item_id, de, para, transferido_em, dados_json
+laudo_custodia        id, laudo_id, item_id, de, para, transferido_em, encerrada_em, dados_json
 ```
 
 ---

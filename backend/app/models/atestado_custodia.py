@@ -13,6 +13,11 @@ class AtestadoCustodia(Base):
         prescritor → paciente   (emissão digital)
 
     REGRA: sem registros para fluxo físico (encerrada_localmente).
+
+    POSSE ATUAL (migração `c5f2a9d81e64`): posse atual ⇔ `encerrada_em IS NULL`,
+    no máximo UMA por atestado, garantida por índice único parcial nos dois
+    dialetos. Toda escrita passa por
+    `routers/atestados.py::transferir_posse_atestado`.
     """
 
     __tablename__ = "atestado_custodia"
@@ -22,4 +27,6 @@ class AtestadoCustodia(Base):
     de             = Column(String(100), nullable=False)    # papel ou CNS/CPF
     para           = Column(String(100), nullable=False)
     transferido_em = Column(DateTime, server_default=func.now(), nullable=False)
+    # NULL = posse ATIVA; índice único parcial garante no máximo uma.
+    encerrada_em   = Column(DateTime, nullable=True)
     dados_json     = Column(Text, nullable=True)
