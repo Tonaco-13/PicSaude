@@ -55,8 +55,8 @@ N39.0,Infecção do trato urinário (ITU),sulfametoxazol + trimetoprima,"RENAME 
 N39.0,Infecção do trato urinário (ITU),ciprofloxacino,"RENAME 2024 (p. 61, 129) — reserva (AWaRe Watch)",validado,Fabiano Tonaco Borges,semaforo_n39_exaustiva_v1_2026-09,true
 N39.0,Infecção do trato urinário (ITU),levofloxacino,"RENAME 2024 (p. 70, 153) — reserva (AWaRe Watch)",validado,Fabiano Tonaco Borges,semaforo_n39_exaustiva_v1_2026-09,true
 E03,Hipotireoidismo,levotiroxina,RENAME/PCDT (APS),validado,Fabiano Tonaco Borges,semaforo_seed_v1_2026-06,false
-K21,Refluxo gastroesofágico (DRGE),omeprazol,RENAME/PCDT (APS),validado,Fabiano Tonaco Borges,semaforo_seed_v1_2026-06,false
-K21,Refluxo gastroesofágico (DRGE),pantoprazol,RENAME/PCDT (APS),validado,Fabiano Tonaco Borges,semaforo_seed_v1_2026-06,false
+K21,Refluxo gastroesofágico (DRGE),omeprazol,"Diretriz FBG DRGE 2024 (DOI 10.1590/S0004-2803.24612023-154, Q1 e Q3) + RENAME 2024 (p. 32, 142); base da especialidade: a Conitec não tem PCDT de refluxo",validado,Fabiano Tonaco Borges,semaforo_k21_exaustiva_v1_2026-12,true
+K21.0,Doença de refluxo gastroesofágico com esofagite,hidróxido de alumínio,"Conitec, Relatório nº 833 (maio/2023, p. 8) + Port. SECTICS/MS 43/2023 + RENAME 2024 (p. 30, 239); suspensão oral 60 mg/mL, esofagite de refluxo",validado,Fabiano Tonaco Borges,semaforo_k21_exaustiva_v1_2026-12,false
 J44,Outras doenças pulmonares obstrutivas crônicas,salbutamol,"PCDT DPOC 2025 (Port. Conjunta SAES/SCTIE 29/2025, p. 15-22) + RENAME 2024 (RENAME 2024 p. 111, 144)",validado,Fabiano Tonaco Borges,semaforo_j44_exaustiva_v1_2026-09,true
 J44,Outras doenças pulmonares obstrutivas crônicas,ipratrópio,"PCDT DPOC 2025 (Port. Conjunta SAES/SCTIE 29/2025, p. 15-22) + RENAME 2024 (RENAME 2024 p. 107, 127)",validado,Fabiano Tonaco Borges,semaforo_j44_exaustiva_v1_2026-09,true
 J44,Outras doenças pulmonares obstrutivas crônicas,tiotrópio,"PCDT DPOC 2025 (Port. Conjunta SAES/SCTIE 29/2025, p. 15-22) + RENAME 2024 (RENAME 2024 p. 107, 173)",validado,Fabiano Tonaco Borges,semaforo_j44_exaustiva_v1_2026-09,true
