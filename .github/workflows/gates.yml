@@ -132,10 +132,13 @@ jobs:
         #   ("suítes-gate verdes"). Era a última exceção nomeada aqui.
         # posse_unica_laudo: trava de posse do laudo e do atestado (migração
         #   c5f2a9d81e64). Sem o termo, a prova em PG ficava verde sem rodar.
+        # test_j10_core_posse_exame / test_eng016_posse_unica_encaminhamento: as
+        #   provas em PG das travas do exame e do encaminhamento/contrarreferência.
+        #   Mesma lacuna; verdes contra PG (Revisor) ao entrar.
         run: >-
           python -m pytest tests/integration
           --ignore=tests/integration/test_concorrencia.py
-          -k "autorizacao or institucional or test_pedidos_exame or importar_cnes or test_custodia_devolucao or fila or relatorio or estorno or comprador or historico or idempotencia or unicidade or b0 or acionavel or comprovante or catalogo or faturamento or test_4d1 or test_4d2 or test_4e_e2e or integridade or transferencia_exame or regras_receituario or posse_unica_laudo"
+          -k "autorizacao or institucional or test_pedidos_exame or importar_cnes or test_custodia_devolucao or fila or relatorio or estorno or comprador or historico or idempotencia or unicidade or b0 or acionavel or comprovante or catalogo or faturamento or test_4d1 or test_4d2 or test_4e_e2e or integridade or transferencia_exame or regras_receituario or posse_unica_laudo or test_j10_core_posse_exame or test_eng016_posse_unica_encaminhamento"
           -q
 
       - name: Gate do ledger imutável (SQLite + PostgreSQL)
