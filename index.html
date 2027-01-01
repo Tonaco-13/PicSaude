@@ -3,16 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PicSaúde · O cuidado precisa de trilhos.</title>
+<title>PicSaúde · Um protocolo público para os trilhos do cuidado</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="PicSaúde — infraestrutura de custódia sanitária digital para o SUS. Receita, exame, laudo e encaminhamento circulam com identidade própria, custódia explícita e memória imutável.">
+<meta name="description" content="PicSaúde: um protocolo aberto de proteção de objetos sanitários, desenhado para a gestão federada. O cuidado precisa de trilhos. Hospedado no Brasil, na Magalu Cloud.">
 <link rel="preload" href="fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Fontes self-hosted (subset latin, woff2). Zero requisições a terceiros. */
   @font-face {
     font-family: 'Fraunces'; font-style: normal; font-weight: 300 600;
     font-display: swap; src: url('fonts/fraunces-normal.woff2') format('woff2');
@@ -43,50 +42,34 @@
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   html { scroll-behavior: smooth; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--paper);
-    color: var(--ink);
-    line-height: 1.6;
+    background: var(--paper); color: var(--ink); line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-
   ::selection { background: var(--green-soft); color: var(--green-ink); }
-
-  /* Foco visível em tudo que é clicável (teclado). Sem anel, o foco some.
-     Navegadores modernos desenham o outline seguindo o border-radius. */
-  a:focus-visible, button:focus-visible, input:focus-visible {
-    outline: 2.5px solid var(--blue);
-    outline-offset: 3px;
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2.5px solid var(--blue); outline-offset: 3px;
   }
-
   h1, h2, h3, .display { font-family: 'Fraunces', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
-
   .mono { font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace; }
-
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px); }
+  section { scroll-margin-top: 104px; }
 
   /* ---------- topbar ---------- */
   .topbar {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(247,245,240,0.86);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(247,245,240,0.88);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner { display: flex; align-items: center; gap: 20px; height: 86px; }
   .brand { display: flex; align-items: center; text-decoration: none; }
   .brand img { height: 52px; width: auto; display: block; }
   .topnav { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; justify-content: flex-end; }
-  .topnav a {
-    color: var(--ink-soft); text-decoration: none; font-size: 14px; font-weight: 500;
-    transition: color .2s;
-  }
-  .topnav a:hover { color: var(--blue); }
   .topnav .pilula {
+    color: var(--ink-soft); text-decoration: none; font-size: 14px; font-weight: 500;
     border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px;
     background: #fff; white-space: nowrap; flex: none;
     transition: border-color .2s, color .2s, box-shadow .2s;
@@ -95,17 +78,14 @@
   .entrar {
     border: 1px solid var(--ink); border-radius: 999px; padding: 8px 20px;
     color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none;
-    white-space: nowrap; flex: none;
-    transition: background .2s, color .2s;
+    white-space: nowrap; flex: none; transition: background .2s, color .2s;
   }
   .entrar:hover { background: var(--ink); color: var(--paper); }
-  /* No celular, dispositivo do cidadão, as estações não somem: o trilho rola na horizontal. */
   @media (max-width: 980px) {
     .topbar-inner { height: 72px; gap: 14px; }
     .brand img { height: 44px; }
     .topnav {
-      justify-content: flex-start;
-      overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+      justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
       mask-image: linear-gradient(to right, #000 86%, transparent);
       -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
     }
@@ -113,26 +93,54 @@
   }
 
   /* ---------- hero ---------- */
-  .hero { padding: clamp(64px, 10vh, 120px) 0 clamp(48px, 7vh, 88px); overflow: hidden; }
+  .hero {
+    position: relative;
+    padding: clamp(56px, 8vh, 96px) 0 clamp(48px, 7vh, 80px);
+    overflow: hidden;
+  }
+  .hero::before {
+    /* textura sutil de travessas de trilho no fundo do hero */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(30,58,138,.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 68%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 68%);
+  }
+  .hero .wrap { position: relative; }
+  .hero-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
-    font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
     color: var(--green-ink); background: var(--green-soft);
-    border-radius: 999px; padding: 7px 16px; margin-bottom: 28px;
+    border-radius: 999px; padding: 7px 16px;
   }
   .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .badge-br {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: .06em;
+    color: var(--blue); background: #fff; border: 1px solid rgba(30,58,138,.22);
+    border-radius: 999px; padding: 7px 15px;
+  }
+  .badge-br .bandeira {
+    width: 16px; height: 12px; border-radius: 2px; position: relative;
+    background: #16a34a; display: inline-block; flex: none;
+  }
+  .badge-br .bandeira::before {
+    content: ""; position: absolute; inset: 2px 3px; transform: rotate(45deg);
+    background: #eab308;
+  }
+  .badge-br .bandeira::after {
+    content: ""; position: absolute; left: 5px; top: 3px; width: 6px; height: 6px;
+    border-radius: 50%; background: #1e3a8a;
+  }
   .hero h1 {
-    font-size: clamp(44px, 7.2vw, 92px);
-    line-height: 1.04;
-    color: var(--ink);
-    max-width: 14ch;
+    font-size: clamp(38px, 5.9vw, 76px); line-height: 1.05;
+    color: var(--ink); max-width: 20ch; letter-spacing: -0.02em;
   }
   .hero h1 .accent { color: var(--blue); font-style: italic; font-weight: 300; }
-  .hero-sub {
-    margin-top: 28px; max-width: 52ch;
-    font-size: clamp(16px, 1.6vw, 19px); color: var(--ink-soft);
-  }
-  .hero-ctas { margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-sub { margin-top: 26px; max-width: 58ch; font-size: clamp(16px, 1.55vw, 19px); color: var(--ink-soft); }
+  .hero-sub strong { color: var(--ink); font-weight: 600; }
+  .hero-ctas { margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
     border-radius: 999px; padding: 14px 28px;
@@ -142,140 +150,335 @@
   .btn:active { transform: scale(.97); }
   .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 20px rgba(30,58,138,.25); }
   .btn-primary:hover { background: var(--blue-deep); }
-  .btn-ghost { border: 1.5px solid var(--line); color: var(--ink); background: transparent; }
+  .btn-ghost { border: 1.5px solid var(--line); color: var(--ink); background: rgba(255,255,255,.65); }
   .btn-ghost:hover { border-color: var(--ink-faint); background: #fff; }
+  .hero-link-code {
+    font-size: 14px; font-weight: 600; color: var(--blue); text-decoration: none;
+    padding: 10px 4px; margin-left: 4px;
+  }
+  .hero-link-code:hover { text-decoration: underline; }
 
-  /* ---------- o objeto (hero card + trilho) ---------- */
-  .objeto-stage { margin-top: clamp(48px, 8vh, 88px); }
-  .objeto-rail { position: relative; height: 330px; }
+  .hero-provas {
+    margin-top: 38px; padding-top: 22px; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1060px;
+  }
+  .prova-item b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .prova-item span { font-size: 12.5px; color: var(--ink-faint); }
+  @media (max-width: 860px) { .hero-provas { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---------- trilho do hero (mesma mecânica validada: relógio único) ---------- */
+  .objeto-stage { margin-top: clamp(44px, 7vh, 72px); }
+  .objeto-rail { position: relative; height: 372px; }
   .rail-line {
-    position: absolute; left: 4%; right: 4%; bottom: 74px; height: 2px;
+    position: absolute; left: 4%; right: 4%; bottom: 70px; height: 2px;
     background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 20px);
   }
-  .rail-dots { position: absolute; left: 4%; right: 4%; bottom: 67px; display: flex; justify-content: space-between; }
+  .rail-dots { position: absolute; left: 4%; right: 4%; bottom: 63px; display: flex; justify-content: space-between; }
   .rail-dot { position: relative; display: flex; flex-direction: column; align-items: center; width: 0; }
   .rail-dot i {
     width: 16px; height: 16px; border-radius: 50%;
     background: var(--paper); border: 2.5px solid var(--ink-faint);
-    display: block;
-    transition: background .5s ease, border-color .5s ease;
+    display: block; transition: background .5s ease, border-color .5s ease;
   }
   .rail-dot.done i { background: var(--green); border-color: var(--green); }
-  .rail-label {
-    position: absolute; top: 24px; left: 50%;
-    transform: translateX(-50%);
-    text-align: center; white-space: nowrap;
-  }
+  .rail-label { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
   .rail-label b {
-    display: block;
-    font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--ink-faint);
-    transition: color .5s ease;
+    display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-faint); transition: color .5s ease;
   }
   .rail-label .arco {
-    display: block; margin-top: 3px;
-    font-family: 'Fraunces', Georgia, serif; font-style: italic;
-    font-size: 13px; letter-spacing: 0;
-    color: var(--ink-faint); opacity: .75;
+    display: block; margin-top: 3px; font-family: 'Fraunces', Georgia, serif; font-style: italic;
+    font-size: 13px; letter-spacing: 0; color: var(--ink-faint); opacity: .75;
     transition: color .5s ease, opacity .5s ease;
   }
   .rail-dot.done .rail-label b { color: var(--green-ink); }
   .rail-dot.done .rail-label .arco { color: var(--green); opacity: 1; }
 
   .objeto-card {
-    position: absolute; bottom: 108px; left: 16%;
-    transform: translateX(-50%);
-    width: min(300px, 78vw);
-    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    position: absolute; bottom: 104px; left: 16%; transform: translateX(-50%);
+    width: min(310px, 80vw); background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
     box-shadow: 0 24px 60px -18px rgba(20,38,92,.28), 0 2px 8px rgba(20,38,92,.06);
-    padding: 22px 22px 18px;
-    /* A posição é pintada pelo JS, no mesmo relógio dos sinais do trilho.
-       Sem JS o card fica parado na primeira estação, coerente com o rótulo. */
+    padding: 20px 22px 16px;
   }
-  .objeto-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+  .objeto-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
   .objeto-tipo { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); display: flex; align-items: center; gap: 6px; }
   .objeto-tipo::before { content: "✚"; color: var(--green); font-weight: 400; }
   .chip {
     font-size: 11px; font-weight: 600; border-radius: 999px; padding: 4px 11px;
     background: var(--green-soft); color: var(--green-ink); white-space: nowrap;
   }
-  .objeto-proto { font-size: 13px; color: var(--ink-faint); letter-spacing: .04em; }
-  .objeto-divider { border: none; border-top: 1px dashed var(--line); margin: 12px 0; }
-  .objeto-row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 3px 0; gap: 10px; }
-  .objeto-row dt { color: var(--ink-faint); }
+  .objeto-proto { font-size: 12.5px; color: var(--ink-faint); letter-spacing: .04em; }
+  .objeto-divider { border: none; border-top: 1px dashed var(--line); margin: 10px 0; }
+  .objeto-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; gap: 10px; }
+  .objeto-row dt { color: var(--ink-faint); flex: none; }
   .objeto-row dd { font-weight: 600; color: var(--ink); text-align: right; }
-  .objeto-foot { margin-top: 12px; font-size: 12px; color: var(--ink-faint); display: flex; align-items: center; gap: 6px; }
+  .objeto-posse {
+    margin-top: 10px; background: var(--paper-soft); border-radius: 12px;
+    padding: 9px 12px; transition: background .4s ease;
+  }
+  .objeto-posse .posse-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .objeto-posse .posse-valor {
+    display: block; font-size: 14px; font-weight: 700; color: var(--blue); margin-top: 1px;
+  }
+  .objeto-posse.posse-cidadao { background: var(--green-soft); }
+  .objeto-posse.posse-cidadao .posse-valor { color: var(--green-ink); }
+  .objeto-posse.posse-cidadao .posse-label { color: var(--green-ink); }
+  .objeto-foot { margin-top: 10px; font-size: 11.5px; color: var(--ink-faint); display: flex; align-items: center; gap: 6px; }
   .objeto-foot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
   .objeto-card .trocando { animation: troca .5s ease; }
   @keyframes troca { 0% { opacity: .25; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
-
   .trilho-nota {
-    margin-top: 6px; text-align: center;
-    font-size: 13px; color: var(--ink-faint); font-style: italic;
-    font-family: 'Fraunces', serif;
+    margin-top: 6px; text-align: center; font-size: 15px; color: var(--ink-faint);
+    font-family: 'Fraunces', serif; font-style: italic;
   }
 
-  /* ---------- jornada ---------- */
-  .jornada { padding: clamp(72px, 11vh, 140px) 0 0; }
+  /* ---------- cabeçalhos de seção ---------- */
   .section-eyebrow {
     font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
     color: var(--blue); margin-bottom: 16px;
   }
-  .jornada-intro h2 { font-size: clamp(34px, 4.6vw, 58px); line-height: 1.1; max-width: 18ch; }
-  .jornada-intro p { margin-top: 18px; max-width: 56ch; color: var(--ink-soft); font-size: 17px; }
+  .sec-pad { padding: clamp(76px, 11vh, 136px) 0; }
 
-  .passo {
-    display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px);
-    align-items: center;
-    padding: clamp(56px, 9vh, 110px) 0;
-    border-top: 1px solid var(--line);
-    margin-top: clamp(48px, 7vh, 88px);
-  }
-  .passo:first-of-type { border-top: none; margin-top: clamp(32px, 5vh, 56px); }
-  .passo:nth-child(even) .passo-visual { order: -1; }
-  @media (max-width: 820px) {
-    .passo { grid-template-columns: 1fr; }
-    .passo:nth-child(even) .passo-visual { order: 0; }
-  }
-  .passo-num {
-    font-family: 'Fraunces', serif; font-weight: 300;
-    font-size: clamp(96px, 14vw, 180px); line-height: .9;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--blue);
-    user-select: none;
-  }
-  .passo-visual {
-    background: var(--paper-soft); border-radius: calc(var(--radius) * 1.4);
-    min-height: 280px; display: grid; place-items: center; position: relative; overflow: hidden;
-  }
-  .passo-visual svg { width: min(240px, 60%); height: auto; }
-  .passo h3 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; margin-bottom: 16px; }
-  .passo p { color: var(--ink-soft); font-size: 16.5px; max-width: 46ch; }
-  .estado-chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    margin-top: 22px; padding: 8px 16px;
-    background: #fff; border: 1px solid var(--line); border-radius: 999px;
-    font-size: 13px; color: var(--ink-soft);
-  }
-  .estado-chip b { color: var(--blue); font-weight: 600; }
-  .estado-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  /* ---------- seção O Protocolo (Pix) ---------- */
+  .protocolo { border-top: 1px solid var(--line); }
+  .protocolo h2 { font-size: clamp(30px, 4.1vw, 50px); line-height: 1.14; max-width: 28ch; }
+  .protocolo h2 em { color: var(--blue); font-style: italic; }
+  .sec-sub { margin-top: 18px; max-width: 60ch; color: var(--ink-soft); font-size: 17px; }
 
-  .jornada-fecho {
-    text-align: center; padding: clamp(80px, 12vh, 150px) 0;
+  .pix-grid {
+    margin-top: clamp(40px, 6vh, 64px);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
   }
-  .jornada-fecho .objetos-lista {
-    font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
-    color: var(--ink-faint); margin-bottom: 26px;
+  @media (max-width: 860px) { .pix-grid { grid-template-columns: 1fr; } }
+  .pix-col {
+    background: #fff; border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.3);
+    padding: clamp(24px, 3.5vw, 40px); position: relative;
   }
-  .jornada-fecho .objetos-lista b { color: var(--green-ink); font-weight: 700; }
-  .jornada-fecho p.grande {
-    font-family: 'Fraunces', serif;
-    font-size: clamp(26px, 3.6vw, 44px); line-height: 1.25; color: var(--ink);
-    max-width: 26ch; margin: 0 auto;
+  .pix-col.destaque { background: var(--blue-night); border-color: var(--blue-night); color: #eef1f8; }
+  .pix-tag { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+  .pix-col.destaque .pix-tag { color: #7ee2a8; }
+  .pix-col h3 { font-size: clamp(26px, 3vw, 36px); margin-top: 8px; line-height: 1.15; }
+  .pix-col.destaque h3 { color: #fff; }
+  .pix-pares { margin-top: 24px; display: grid; gap: 0; }
+  .pix-par { padding: 14px 0; border-top: 1px solid var(--line); }
+  .pix-col.destaque .pix-par { border-top-color: rgba(255,255,255,.14); }
+  .pix-par dt { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+  .pix-col.destaque .pix-par dt { color: #aab4cf; }
+  .pix-par dd { margin-top: 4px; font-size: 15.5px; font-weight: 500; }
+  .pix-fecho {
+    margin-top: 28px; text-align: center;
+    font-family: 'Fraunces', serif; font-size: clamp(21px, 2.6vw, 30px); line-height: 1.35; color: var(--ink);
   }
-  .jornada-fecho p.grande em { color: var(--green); font-style: italic; }
+  .pix-fecho em { color: var(--green); font-style: italic; }
 
-  /* ---------- lente ---------- */
+  .contrato-details {
+    margin-top: clamp(40px, 6vh, 60px); background: #fff; border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.3); overflow: hidden;
+  }
+  .contrato-details > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 20px;
+    padding: clamp(20px, 3.2vw, 30px) clamp(20px, 3.2vw, 34px); transition: background .2s;
+  }
+  .contrato-details > summary::-webkit-details-marker { display: none; }
+  .contrato-details > summary:hover { background: var(--paper-soft); }
+  .contrato-details > summary:focus-visible { outline: 2.5px solid var(--blue); outline-offset: -3px; }
+  .contrato-details .ct-kicker { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+  .contrato-details .ct-titulo { display: block; font-family: 'Fraunces', Georgia, serif; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.2; color: var(--ink); }
+  .contrato-details .ct-sub { display: block; font-size: 14.5px; color: var(--ink-soft); margin-top: 6px; }
+  .contrato-details .ct-icon {
+    margin-left: auto; flex: none; width: 42px; height: 42px; border-radius: 50%;
+    border: 1.5px solid var(--line); display: grid; place-items: center;
+    font-family: 'Fraunces', serif; font-size: 26px; line-height: 1; color: var(--green); transition: transform .2s ease;
+  }
+  .contrato-details[open] .ct-icon { transform: rotate(45deg); }
+  .contrato-corpo { padding: 0 clamp(18px, 3vw, 32px) clamp(24px, 3vw, 32px); border-top: 1px dashed var(--line); }
+
+  .contrato-grid {
+    margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  }
+  @media (max-width: 980px) { .contrato-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .contrato-grid { grid-template-columns: 1fr; } }
+  .contrato-item {
+    background: rgba(255,255,255,.65); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px;
+  }
+  .contrato-item .num { font-family: 'Fraunces', serif; font-style: italic; color: var(--green); font-size: 14px; font-weight: 600; }
+  .contrato-item h3 { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; margin-top: 6px; letter-spacing: 0; }
+  .contrato-item p { margin-top: 8px; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+  .contrato-nota { margin-top: 18px; font-size: 13.5px; color: var(--ink-faint); max-width: 90ch; }
+
+  /* ---------- seção Federação ---------- */
+  .federacao {
+    background: var(--paper-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .federacao h2 { font-size: clamp(32px, 4.4vw, 54px); line-height: 1.12; max-width: 22ch; }
+  .modo-switch {
+    margin-top: 34px; display: inline-flex; flex-wrap: wrap; gap: 6px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px;
+  }
+  .modo-btn {
+    border: none; background: transparent; color: var(--ink-soft); cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 10px 20px; border-radius: 999px; transition: background .2s, color .2s;
+  }
+  .modo-btn[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .diagrama-card {
+    margin-top: 24px; background: #fff; border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.4); overflow: hidden;
+    box-shadow: 0 20px 50px -24px rgba(20,38,92,.18);
+  }
+  .diagrama-wrap { padding: 6px clamp(8px, 2vw, 24px) 0; }
+  .diagrama-wrap svg { width: 100%; height: auto; display: block; }
+  .svg-node { cursor: pointer; }
+  .svg-node rect.node-box, .svg-node circle.node-circle { transition: stroke .2s, stroke-width .2s, filter .2s; }
+  .svg-node:hover rect.node-box, .svg-node:focus-visible rect.node-box { stroke: var(--blue); stroke-width: 2.5; }
+  .svg-node.selecionado rect.node-box { stroke: var(--green); stroke-width: 3; }
+  .trilho-fluxo {
+    stroke-dasharray: 6 6; animation: fluxoTrilho 2.6s linear infinite;
+  }
+  @keyframes fluxoTrilho { to { stroke-dashoffset: -24; } }
+
+  .diagrama-legenda {
+    padding: 20px clamp(20px, 3vw, 34px) 26px; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start;
+  }
+  @media (max-width: 820px) { .diagrama-legenda { grid-template-columns: 1fr; } }
+  .modo-caption { font-size: 15px; color: var(--ink-soft); }
+  .modo-caption strong { color: var(--ink); }
+  .node-detail {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+    font-size: 14px; color: var(--ink-soft);
+  }
+  .node-detail b { color: var(--blue); display: block; font-size: 14.5px; margin-bottom: 4px; }
+
+  /* Diagrama em cartões HTML no celular (item 3.1 do parecer) */
+  .diagrama-dica {
+    margin: 0; padding: 14px 20px 0; text-align: center;
+    font-size: 13px; color: var(--ink-faint);
+  }
+  .diagrama-mobile { display: none; padding: 10px 14px 14px; }
+  .mob-cidadao {
+    display: block; width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+    background: var(--green-soft); border: 2px solid var(--green); border-radius: 14px;
+    padding: 12px 16px; color: var(--green-ink);
+  }
+  .mob-cidadao .mc-top { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .mob-cidadao .mc-titulo { font-family: 'Fraunces', Georgia, serif; font-size: 22px; font-weight: 600; margin-top: 1px; }
+  .mob-cidadao .mc-desc { font-size: 14px; margin-top: 4px; }
+  .mob-conector { text-align: center; font-size: 12.5px; color: var(--ink-faint); padding: 7px 0; }
+  .mob-inst-box { border: 1px dashed rgba(30,58,138,.25); border-radius: 14px; padding: 10px; margin-bottom: 8px; background: rgba(247,245,240,.5); }
+  .mob-inst-box:last-child { margin-bottom: 0; }
+  .mob-inst-label { font-size: 12px; font-weight: 700; color: var(--blue); padding: 0 2px 8px; }
+  .mob-instit {
+    display: block; width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 10px 14px; color: var(--ink); transition: border-color .2s, box-shadow .2s;
+  }
+  .mob-instit + .mob-instit { margin-top: 8px; }
+  .mob-instit .mc-papel { display: none; }
+  .mob-instit .mc-nome { font-size: 16px; font-weight: 700; color: var(--ink); display: inline; }
+  .mob-instit .mc-oque { font-size: 14px; color: var(--ink-soft); margin-top: 1px; display: block; }
+  .mob-instit.selecionado, .mob-cidadao.selecionado { border-color: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,.2); }
+  .diagrama-wrap { padding-bottom: 4px; }
+  @media (max-width: 760px) {
+    .diagrama-wrap { padding: 0; }
+    #diagramaFederacao { display: none !important; }
+    .diagrama-mobile { display: block; }
+  }
+
+  .cmp-grid { margin-top: clamp(40px, 6vh, 64px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 860px) { .cmp-grid { grid-template-columns: 1fr; } }
+  .cmp-col { border-top: 2.5px solid var(--line); padding-top: 22px; }
+  .cmp-col.vencedor { border-top-color: var(--green); }
+  .cmp-col h3 { font-size: 25px; margin-bottom: 10px; }
+  .cmp-col p { font-size: 15.5px; color: var(--ink-soft); }
+  .cmp-col ul { margin-top: 12px; padding-left: 18px; font-size: 14.5px; color: var(--ink-soft); }
+  .cmp-col li + li { margin-top: 6px; }
+  .federacao-frase {
+    margin-top: clamp(44px, 7vh, 68px); text-align: center;
+    font-family: 'Fraunces', serif; font-size: clamp(22px, 3vw, 34px); line-height: 1.3;
+    max-width: 30ch; margin-left: auto; margin-right: auto; color: var(--ink);
+  }
+  .federacao-frase em { color: var(--blue); font-style: italic; }
+
+  /* ---------- seção Titular (jornada) ---------- */
+  .jornada h2 { font-size: clamp(34px, 4.6vw, 58px); line-height: 1.1; max-width: 18ch; }
+  .jornada h2 em { color: var(--green); font-style: italic; }
+
+  .circ-tabs {
+    margin-top: 38px; display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .circ-tab {
+    border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+    border-radius: 999px; padding: 11px 22px; font-family: inherit; font-size: 14.5px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+  .circ-tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .circ-tab:hover:not([aria-selected="true"]) { border-color: var(--blue); color: var(--blue); }
+
+  .circ-panel { margin-top: 28px; }
+  .circ-panel[hidden] { display: none; }
+
+  .bilhete {
+    background: #fff; border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.4);
+    box-shadow: 0 20px 50px -28px rgba(20,38,92,.22); overflow: hidden;
+  }
+  .bilhete-topo {
+    padding: 20px clamp(22px, 3.5vw, 40px); border-bottom: 1px dashed var(--line);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    background: linear-gradient(90deg, rgba(241,237,228,.55), rgba(255,255,255,0));
+  }
+  .bilhete-titulo { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+  .bilhete-sub { font-size: 13px; color: var(--ink-faint); }
+
+  .rota { padding: clamp(26px, 4vw, 40px) clamp(22px, 3.5vw, 40px) 10px; }
+  .rota-trilho {
+    position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  }
+  .rota-trilho.cinco { grid-template-columns: repeat(5, 1fr); }
+  .rota-trilho::before {
+    content: ""; position: absolute; top: 9px; left: 6%; right: 6%; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--blue) 0 8px, transparent 8px 16px); opacity: .3;
+  }
+  .parada { position: relative; }
+  .parada .ponto {
+    width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--blue);
+    position: relative; z-index: 1; display: block;
+  }
+  .parada.cidadao .ponto { border-color: var(--green); background: var(--green-soft); }
+  .parada .p-lugar { margin-top: 14px; font-weight: 700; font-size: 14.5px; color: var(--ink); }
+  .parada .p-posse { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  .parada .p-estado {
+    display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 600;
+    background: var(--paper-soft); color: var(--blue-deep); border-radius: 999px; padding: 3px 10px;
+  }
+  @media (max-width: 680px) {
+    .rota-trilho, .rota-trilho.cinco { grid-template-columns: 1fr; gap: 0; }
+    .rota-trilho::before {
+      top: 10px; bottom: 18px; left: 9px; right: auto; width: 2px; height: auto;
+      background: repeating-linear-gradient(180deg, var(--blue) 0 8px, transparent 8px 16px); opacity: .3;
+    }
+    .parada { padding-left: 38px; padding-bottom: 22px; }
+    .parada .ponto { position: absolute; left: 0; top: 2px; }
+    .parada .p-lugar { margin-top: 0; }
+  }
+
+  .bilhete-corpo {
+    display: grid; grid-template-columns: 250px 1fr; gap: clamp(24px, 4vw, 48px);
+    padding: 22px clamp(22px, 3.5vw, 40px) clamp(28px, 4vw, 38px); align-items: center;
+  }
+  @media (max-width: 760px) { .bilhete-corpo { grid-template-columns: 1fr; } }
+  .carimbo-wrap { display: flex; justify-content: center; }
+  .carimbo-wrap svg { width: 200px; height: 200px; }
+  .bilhete-regras ul { list-style: none; display: grid; gap: 12px; }
+  .bilhete-regras li { position: relative; padding-left: 26px; font-size: 15.5px; color: var(--ink-soft); }
+  .bilhete-regras li::before {
+    content: "✓"; position: absolute; left: 0; top: 0; color: var(--green); font-weight: 700;
+  }
+  .bilhete-regras li strong { color: var(--ink); }
+
+  /* ---------- lente (mesma identidade escura) ---------- */
   .lente {
     background: var(--blue-night); color: #eef1f8;
     padding: clamp(80px, 12vh, 150px) 0;
@@ -285,15 +488,11 @@
   .lente .section-eyebrow { color: #7ee2a8; }
   .lente h2 { font-size: clamp(34px, 4.6vw, 58px); line-height: 1.1; color: #fff; max-width: 16ch; }
   .lente-sub { margin-top: 18px; color: #aab4cf; max-width: 56ch; font-size: 17px; }
-  .lente-form {
-    margin-top: 44px; display: flex; gap: 12px; max-width: 640px;
-  }
+  .lente-form { margin-top: 40px; display: flex; gap: 12px; max-width: 640px; }
   .lente-input {
-    flex: 1; background: rgba(255,255,255,.07);
-    border: 1.5px solid rgba(255,255,255,.18);
-    border-radius: 999px; padding: 16px 26px;
-    color: #fff; font-size: 15.5px; font-family: inherit;
-    transition: border-color .2s, background .2s;
+    flex: 1; min-width: 0; background: rgba(255,255,255,.07);
+    border: 1.5px solid rgba(255,255,255,.18); border-radius: 999px; padding: 16px 26px;
+    color: #fff; font-size: 15.5px; font-family: inherit; transition: border-color .2s, background .2s;
   }
   .lente-input::placeholder { color: #7d89ab; }
   .lente-input:focus { outline: none; border-color: #7ee2a8; background: rgba(255,255,255,.11); }
@@ -301,134 +500,130 @@
   .lente-btn {
     border: none; border-radius: 999px; padding: 16px 32px;
     background: var(--green); color: #fff; font-size: 15px; font-weight: 700;
-    cursor: pointer; font-family: inherit;
-    transition: background .2s, transform .15s;
+    cursor: pointer; font-family: inherit; transition: background .2s, transform .15s;
   }
   .lente-btn:hover { background: #128a3f; }
   .lente-btn:focus-visible { outline: 2.5px solid #fff; outline-offset: 3px; }
   .lente-btn:active { transform: scale(.97); }
-  @media (max-width: 640px) { .lente-form { flex-direction: column; } }
-  .lente-hint { margin-top: 14px; font-size: 13px; color: #6d789c; }
-
+  @media (max-width: 640px) { .lente-form { flex-direction: column; } .lente-btn { width: 100%; } }
+  .lente-hint { margin-top: 14px; font-size: 13px; color: #8d99bd; max-width: 68ch; }
   .lente-result {
-    margin-top: 36px; max-width: 640px;
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: var(--radius);
-    padding: 26px 28px;
-    display: none;
+    margin-top: 32px; max-width: 640px; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius); padding: 26px 28px; display: none;
   }
   .lente-result.visivel { display: block; animation: surgir .45s ease; }
   @keyframes surgir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   .lente-result-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
   .lente-result-tipo { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7ee2a8; }
   .lente-result-rows { display: grid; gap: 8px; }
-  .lente-result-row { display: flex; justify-content: space-between; font-size: 14.5px; gap: 16px; }
+  .lente-result-row { display: flex; justify-content: space-between; font-size: 14.5px; gap: 16px; flex-wrap: wrap; }
   .lente-result-row span:first-child { color: #8d99bd; }
   .lente-result-row span:last-child { font-weight: 600; color: #eef1f8; text-align: right; }
-  .lente-result-nota { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,.16); font-size: 12.5px; color: #6d789c; }
+  .lente-result-nota { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,.16); font-size: 12.5px; color: #8d99bd; }
+
+  /* ---------- soberania Magalu Cloud ---------- */
+  .soberania { overflow: hidden; }
+  .soberania-grid {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(36px, 6vw, 80px); align-items: center;
+  }
+  @media (max-width: 920px) { .soberania-grid { grid-template-columns: 1fr; } }
+  .soberania h2 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.08; }
+  .soberania h2 em { color: var(--blue); font-style: italic; }
+  .sob-fatos { margin-top: 30px; display: grid; gap: 20px; }
+  .sob-fato { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
+  .sob-fato .ic {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--green-soft); color: var(--green-ink);
+    display: grid; place-items: center; font-weight: 700; font-size: 15px;
+  }
+  .sob-fato h3 { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0; }
+  .sob-fato p { margin-top: 3px; font-size: 14.5px; color: var(--ink-soft); }
+  .transparencia-box {
+    margin-top: 28px; border-left: 3px solid var(--green); background: #fff;
+    padding: 14px 18px; border-radius: 0 12px 12px 0; font-size: 13px; color: var(--ink-soft);
+    border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .mapa-card {
+    background: #fff; border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.5);
+    padding: 22px 20px 18px; box-shadow: 0 24px 60px -30px rgba(20,38,92,.2); position: relative;
+  }
+  .mapa-card svg { width: 100%; height: auto; display: block; }
+  .mapa-footer {
+    margin-top: 8px; padding-top: 14px; border-top: 1px dashed var(--line);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-size: 11.5px; color: var(--ink-faint);
+  }
+  .mapa-footer b { color: var(--blue); font-weight: 600; }
+  .pulso { transform-box: fill-box; transform-origin: center; animation: pulso 2.8s ease-out infinite; }
+  @keyframes pulso { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.2); opacity: 0; } }
 
   /* ---------- princípios ---------- */
-  .principios { padding: clamp(80px, 12vh, 150px) 0; }
+  .principios { border-top: 1px solid var(--line); }
   .principios h2 { font-size: clamp(34px, 4.6vw, 58px); line-height: 1.1; max-width: 20ch; }
   .principios-grid {
-    margin-top: clamp(40px, 6vh, 64px);
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 36px);
+    margin-top: clamp(40px, 6vh, 64px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 2.6vw, 32px);
   }
-  @media (max-width: 820px) { .principios-grid { grid-template-columns: 1fr; } }
-  .principio {
-    border-top: 2.5px solid var(--ink); padding-top: 26px;
-  }
-  .principio h3 { font-size: 26px; margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; }
+  @media (max-width: 980px) { .principios-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .principios-grid { grid-template-columns: 1fr; } }
+  .principio { border-top: 2.5px solid var(--ink); padding-top: 24px; }
+  .principio h3 { font-size: 25px; margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; }
   .principio h3 .simbolo { color: var(--green); font-family: 'Fraunces', serif; }
-  .principio p { color: var(--ink-soft); font-size: 15.5px; }
+  .principio p { color: var(--ink-soft); font-size: 15px; }
   .numeros {
-    margin-top: clamp(48px, 7vh, 80px);
-    display: flex; gap: clamp(24px, 5vw, 72px); flex-wrap: wrap;
+    margin-top: clamp(48px, 7vh, 80px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
     padding: 34px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   }
-  .numero { display: flex; flex-direction: column; gap: 2px; }
+  @media (max-width: 860px) { .numeros { grid-template-columns: repeat(2, 1fr); } }
+  .numero { display: flex; flex-direction: column; gap: 6px; }
   .numero b { font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(34px, 4vw, 52px); color: var(--blue); line-height: 1; }
   .numero span { font-size: 13.5px; color: var(--ink-faint); }
 
-  /* ---------- FAQ (perguntas de quem acabou de chegar) ----------
-     Accordion NATIVO: <details>/<summary>. Sem uma linha de JS — a resposta
-     nasce no HTML e abre por comportamento do navegador. Quem chega com
-     script desligado lê tudo do mesmo jeito. */
-  .faq {
-    padding: clamp(80px, 12vh, 150px) 0;
-    border-top: 1px solid var(--line);
-    /* a topbar é sticky: sem esta folga a âncora encosta o título atrás dela */
-    scroll-margin-top: 100px;
-  }
+  /* ---------- FAQ (nativo) ---------- */
+  .faq { padding: clamp(80px, 12vh, 150px) 0; border-top: 1px solid var(--line); scroll-margin-top: 100px; }
   .faq h2 { font-size: clamp(34px, 4.6vw, 58px); line-height: 1.1; max-width: 20ch; }
-  .faq-lista { margin-top: clamp(40px, 6vh, 64px); max-width: 74ch; }
+  .faq-lista { margin-top: clamp(40px, 6vh, 64px); max-width: 76ch; }
   .faq-item { border-top: 1px solid var(--line); }
   .faq-item:last-child { border-bottom: 1px solid var(--line); }
   .faq-item > summary {
-    list-style: none; cursor: pointer;
-    display: flex; align-items: baseline; gap: 16px;
-    padding: 22px 0;
-    font-size: 18.5px; font-weight: 600; color: var(--ink);
-    transition: color .2s;
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 16px;
+    padding: 22px 0; font-size: 18px; font-weight: 600; color: var(--ink); transition: color .2s;
   }
   .faq-item > summary::-webkit-details-marker { display: none; }
   .faq-item > summary::after {
-    content: '+'; margin-left: auto; align-self: center; flex: none;
+    content: '+'; margin-left: auto; flex: none;
     font-family: 'Fraunces', serif; font-size: 28px; line-height: 1;
-    color: var(--green);
+    color: var(--green); transition: transform .2s ease;
   }
-  .faq-item[open] > summary::after { content: '–'; }
+  .faq-item[open] > summary::after { transform: rotate(45deg); }
   .faq-item > summary:hover { color: var(--blue); }
-  .faq-resposta { padding: 0 0 26px; max-width: 66ch; color: var(--ink-soft); font-size: 16px; }
+  .faq-resposta { padding: 0 0 26px; max-width: 68ch; color: var(--ink-soft); font-size: 16px; }
   .faq-resposta p + p { margin-top: 14px; }
-  @media (max-width: 820px) {
-    .faq-item > summary { font-size: 17px; gap: 12px; }
-  }
 
-  /* ---------- reveals estilo Apple (camada extra; conteúdo nasce visível) ---------- */
-  body.js-reveal .reveal {
-    opacity: 0; transform: translateY(26px);
-    transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.21,1);
-  }
+  /* ---------- reveals ---------- */
+  body.js-reveal .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.21,1); }
   body.js-reveal .reveal.visivel { opacity: 1; transform: none; }
   body.js-reveal .reveal-d1 { transition-delay: .12s; }
-  body.js-reveal .reveal-d2 { transition-delay: .24s; }
 
-  /* ---------- rodapé ---------- */
-  footer {
-    border-top: 1px solid var(--line);
-    padding: 64px 0 48px;
-  }
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: 64px 0 56px; }
   .footer-sign { text-align: center; margin-bottom: 56px; }
   .footer-sign img { height: 54px; width: auto; margin-bottom: 22px; }
-  .footer-sign .assinatura {
-    font-family: 'Fraunces', serif;
-    font-size: clamp(30px, 4.4vw, 52px); line-height: 1.15; color: var(--ink);
-  }
+  .footer-sign .assinatura { font-family: 'Fraunces', serif; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.15; color: var(--ink); }
   .footer-sign .assinatura b { color: var(--blue); font-weight: 500; }
   .footer-sign .assinatura .coracao { color: var(--yellow); }
-  .footer-sign p.sub {
-    margin-top: 16px; font-size: 14.5px; color: var(--ink-faint);
-  }
+  .footer-sign p.sub { margin-top: 16px; font-size: 14.5px; color: var(--ink-faint); }
   .footer-grid { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
-  .footer-ded { max-width: 40ch; }
+  .footer-ded { max-width: 42ch; }
   .footer-ded p:first-child { font-family: 'Fraunces', serif; font-size: 19px; line-height: 1.35; color: var(--ink); }
   .footer-ded p:last-child { margin-top: 12px; font-size: 13px; color: var(--ink-faint); }
-  .footer-links { display: flex; gap: 48px; }
+  .footer-links { display: flex; gap: 48px; flex-wrap: wrap; }
   .footer-col b { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 14px; }
   .footer-col a { display: block; color: var(--ink-soft); text-decoration: none; font-size: 14px; padding: 4px 0; }
   .footer-col a:hover { color: var(--blue); }
   .footer-caption { display: block; font-size: 11px; color: var(--ink-faint); margin-top: -2px; }
-  .footer-legal { margin-top: 44px; font-size: 12.5px; color: var(--ink-faint); text-align: center; }
-  /* O bloco legal não tinha regra de link — o mailto resolvia com style inline.
-     A linha institucional entra sem inline: herda a cor do bloco e mantém o
-     sublinhado, que é como se sabe que ali se clica. */
+  .footer-legal { margin-top: 44px; font-size: 12.5px; color: var(--ink-faint); text-align: center; line-height: 1.85; }
   .footer-legal a { color: inherit; }
 
   @media (max-width: 640px) {
-    /* No celular, o nome da estação viaja com o objeto: só a estação onde
-       o card está aparece. As quatro juntas não caberiam sem se atropelar. */
     .rail-label { opacity: 0; transition: opacity .5s ease; }
     .rail-label b { font-size: 9.5px; letter-spacing: .06em; }
     .rail-dot.atual .rail-label { opacity: 1; }
@@ -440,6 +635,7 @@
     .objeto-card { left: 16%; }
     html { scroll-behavior: auto; }
     .lente-result.visivel, .objeto-card .trocando { animation: none; }
+    .trilho-fluxo, .pulso { animation: none; }
   }
 </style>
 </head>
@@ -447,7 +643,7 @@
 
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="/">
+    <a class="brand" href="/" aria-label="PicSaúde, página inicial">
       <img src="logo-picsaude.png" alt="PicSaúde">
     </a>
     <nav class="topnav" aria-label="Estações da plataforma">
@@ -465,263 +661,768 @@
   <!-- ============ HERO ============ -->
   <section class="hero">
     <div class="wrap">
-      <span class="eyebrow">Infraestrutura de Custódia Sanitária Digital</span>
-      <h1>O cuidado precisa<br><span class="accent">de trilhos.</span></h1>
+      <div class="hero-badges">
+        <span class="eyebrow">Protocolo aberto de objetos sanitários</span>
+        <span class="badge-br"><span class="bandeira" aria-hidden="true"></span>Hospedado no Brasil · Magalu Cloud</span>
+      </div>
+      <h1>O cuidado precisa de trilhos.<br><span class="accent">PicSaúde é o protocolo.</span></h1>
       <p class="hero-sub">
-        Cada objeto sanitário circula sobre esses trilhos, ancorado ao CPF do
-        cidadão. Receita, exame, laudo, encaminhamento. Cada gesto da viagem
-        fica registrado. Do consultório ao balcão, sem atrito.
+        Um protocolo aberto de proteção de objetos sanitários, desenhado para a gestão federada. Como o Pix abriu trilhos públicos para o dinheiro,
+        o PicSaúde abre trilhos para o cuidado. Receita, exame, laudo e encaminhamento com identidade própria,
+        custódia explícita e <strong>o cidadão como titular</strong>.
       </p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="#jornada">Ver a jornada ↓</a>
+        <a class="btn btn-primary" href="#protocolo">Conhecer o protocolo ↓</a>
         <a class="btn btn-ghost" href="#lente">Consultar um objeto</a>
+        <a class="hero-link-code" href="https://github.com/Tonaco-13/PicSaude" target="_blank" rel="noopener noreferrer">Código aberto no GitHub ↗</a>
       </div>
 
-      <div class="objeto-stage" aria-hidden="true">
-        <div class="objeto-rail">
+      <div class="hero-provas">
+        <div class="prova-item"><b>Magalu Cloud · Brasil</b><span>Site, banco e cópia em solo nacional</span></div>
+        <div class="prova-item"><b>Ledger imutável</b><span>O banco recusa apagar ou editar fatos</span></div>
+        <div class="prova-item"><b>Posse única</b><span>Garantida pelo banco</span></div>
+        <div class="prova-item"><b>Licença AGPL-3.0</b><span>Qualquer instituição pode auditar e rodar</span></div>
+      </div>
+
+      <div class="objeto-stage">
+        <div class="objeto-rail" aria-label="Um objeto sanitário viajando pelas quatro estações do protocolo">
+          <div class="rail-line"></div>
+          <div class="rail-dots" id="railDots">
+            <div class="rail-dot done atual"><i></i><span class="rail-label"><b>Consultório</b><span class="arco">emitido</span></span></div>
+            <div class="rail-dot"><i></i><span class="rail-label"><b>Carteira Cidadã</b><span class="arco">com o cidadão</span></span></div>
+            <div class="rail-dot"><i></i><span class="rail-label"><b>Farmácia</b><span class="arco">com quem executa</span></span></div>
+            <div class="rail-dot"><i></i><span class="rail-label"><b>Cuidado entregue</b><span class="arco">entregue</span></span></div>
+          </div>
+
           <div class="objeto-card" id="objetoCard">
             <div class="objeto-head">
               <span class="objeto-tipo" id="objTipo">Pedido de exame</span>
               <span class="chip mono" id="objEstado">emitido</span>
             </div>
-            <div class="objeto-proto mono">protocolo 7f3a…c2d1</div>
+            <p class="objeto-proto mono">protocolo 7f3a…c2d1</p>
             <hr class="objeto-divider">
             <dl>
-              <div class="objeto-row"><dt>Paciente</dt><dd>CPF •••.•••.•••-••</dd></div>
               <div class="objeto-row"><dt id="objL2">Exames</dt><dd id="objV2">2 solicitados</dd></div>
               <div class="objeto-row"><dt id="objL3">Validade</dt><dd id="objV3">90 dias</dd></div>
             </dl>
-            <div class="objeto-foot">cada gesto registrado no ledger</div>
-          </div>
-          <div class="rail-line"></div>
-          <div class="rail-dots" id="railDots">
-            <div class="rail-dot done atual"><i></i>
-              <div class="rail-label"><b>Consultório</b><span class="arco">emitido</span></div>
+            <div class="objeto-posse" id="objPosseBox">
+              <span class="posse-label">Custódia agora (posse)</span>
+              <span class="posse-valor" id="objPosse">Com o prescritor</span>
             </div>
-            <div class="rail-dot"><i></i>
-              <div class="rail-label"><b>Carteira Cidadã</b><span class="arco">com o cidadão</span></div>
-            </div>
-            <div class="rail-dot"><i></i>
-              <div class="rail-label"><b>Farmácia</b><span class="arco">com quem executa</span></div>
-            </div>
-            <div class="rail-dot"><i></i>
-              <div class="rail-label"><b>Cuidado entregue</b><span class="arco">entregue</span></div>
-            </div>
+            <p class="objeto-foot">cada gesto registrado no ledger</p>
           </div>
         </div>
+        <p class="trilho-nota">O objeto muda. O trilho permanece. Cada passagem de mão fica registrada.</p>
       </div>
-      <p class="trilho-nota">O objeto muda. O trilho, não.</p>
     </div>
   </section>
 
-  <!-- ============ JORNADA ============ -->
-  <section class="jornada" id="jornada">
+  <!-- ============ O PROTOCOLO (PIX) ============ -->
+  <section class="protocolo sec-pad" id="protocolo">
     <div class="wrap">
-      <div class="jornada-intro reveal">
-        <p class="section-eyebrow">A jornada do objeto</p>
-        <h2>Uma viagem em quatro gestos.</h2>
-        <p>
-          Nenhuma senha decorada. Nenhum papel perdido. Nenhuma fila refeita.
-          O objeto sanitário nasce com identidade própria. Ele atravessa a rede
-          no ritmo de quem cuida e de quem precisa.
-        </p>
+      <p class="section-eyebrow reveal">A tese · Care Rails</p>
+      <h2 class="reveal reveal-d1">O Pix criou trilhos para o dinheiro.<br><em>O PicSaúde cria trilhos para o cuidado.</em></h2>
+      <p class="sec-sub reveal">
+        O Pix funcionou porque virou camada comum: qualquer instituição pluga, a chave aponta certo e a posse do valor é inequívoca.
+        O PicSaúde aplica a mesma lógica ao que precisa circular no cuidado.
+      </p>
+
+      <div class="pix-grid reveal">
+        <div class="pix-col">
+          <span class="pix-tag">Referência · Brasil</span>
+          <h3>Pix</h3>
+          <dl class="pix-pares">
+            <div class="pix-par"><dt>O que é</dt><dd>Um protocolo público de pagamentos</dd></div>
+            <div class="pix-par"><dt>Chave</dt><dd>CPF, telefone, e-mail ou chave aleatória</dd></div>
+            <div class="pix-par"><dt>Quem pluga</dt><dd>Bancos, fintechs, cooperativas e comércio</dd></div>
+            <div class="pix-par"><dt>Posse</dt><dd>Saldo movido com titularidade inequívoca</dd></div>
+            <div class="pix-par"><dt>Confiança</dt><dd>Regras públicas e liquidação registrada</dd></div>
+          </dl>
+        </div>
+
+        <div class="pix-col destaque">
+          <span class="pix-tag">Proposta · PicSaúde</span>
+          <h3>PicSaúde</h3>
+          <dl class="pix-pares">
+            <div class="pix-par"><dt>O que é</dt><dd>Um protocolo aberto para objetos sanitários</dd></div>
+            <div class="pix-par"><dt>Chave</dt><dd>Protocolo UUID global, ancorado ao CPF</dd></div>
+            <div class="pix-par"><dt>Quem pluga</dt><dd>Hospitais, clínicas, farmácias e laboratórios</dd></div>
+            <div class="pix-par"><dt>Posse</dt><dd>Custódia explícita: quem detém, quando e por quê</dd></div>
+            <div class="pix-par"><dt>Confiança</dt><dd>Ledger imutável e verificação pública neutra</dd></div>
+          </dl>
+        </div>
       </div>
 
-      <article class="passo">
-        <div class="reveal">
-          <div class="passo-num">01</div>
-          <h3>O prescritor emite.</h3>
-          <p>
-            No consultório, a receita nasce digital. Ganha protocolo único e
-            conteúdo selado. Emitida, não pode mais ser alterada. Toda correção
-            vira um novo objeto, ligado ao anterior. A história nunca é reescrita.
-          </p>
-          <span class="estado-chip mono">estado: <b>pendente</b></span>
+      <p class="pix-fecho reveal">A saúde brasileira já tem mil sistemas.<br><em>Falta um protocolo entre eles.</em></p>
+
+      <details class="contrato-details reveal">
+        <summary>
+          <span>
+            <span class="ct-kicker">Contrato do núcleo</span>
+            <span class="ct-titulo">Os 8 itens que todo objeto cumpre</span>
+            <span class="ct-sub">Do protocolo UUID à via física: toque para abrir as garantias.</span>
+          </span>
+          <span class="ct-icon" aria-hidden="true">+</span>
+        </summary>
+        <div class="contrato-corpo">
+          <div class="contrato-grid">
+        <div class="contrato-item">
+          <span class="num">i.</span>
+          <h3>Identidade própria</h3>
+          <p>Protocolo UUID único e imutável após emissão. Correção ou renovação gera um novo objeto, ligado ao original.</p>
         </div>
-        <div class="passo-visual reveal reveal-d1" aria-hidden="true">
-          <svg viewBox="0 0 200 200" fill="none">
-            <rect x="55" y="30" width="90" height="120" rx="10" stroke="#1e3a8a" stroke-width="3" fill="#fff"/>
-            <line x1="72" y1="58" x2="128" y2="58" stroke="#e3ddd0" stroke-width="5" stroke-linecap="round"/>
-            <line x1="72" y1="76" x2="128" y2="76" stroke="#e3ddd0" stroke-width="5" stroke-linecap="round"/>
-            <line x1="72" y1="94" x2="112" y2="94" stroke="#e3ddd0" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="132" cy="132" r="26" fill="#16a34a"/>
-            <path d="M121 132 l8 8 l15 -16" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <div class="contrato-item">
+          <span class="num">ii.</span>
+          <h3>Itens com estado próprio</h3>
+          <p>Um item que fica de fora da compra volta a pendente e segue disponível para outra tentativa. A receita continua valendo.</p>
+        </div>
+        <div class="contrato-item">
+          <span class="num">iii.</span>
+          <h3>Máquina de estados declarada</h3>
+          <p>Só existem transições definidas no domínio. A tela mostra exatamente o estado registrado.</p>
+        </div>
+        <div class="contrato-item">
+          <span class="num">iv.</span>
+          <h3>Custódia explícita</h3>
+          <p>Quem detém, desde quando e por qual motivo. Uma única posse ativa por objeto, garantida pelo banco.</p>
+        </div>
+        <div class="contrato-item">
+          <span class="num">v.</span>
+          <h3>Ledger imutável</h3>
+          <p>O banco, em PostgreSQL e SQLite, bloqueia edição e exclusão de eventos. O histórico só aceita fatos novos.</p>
+        </div>
+        <div class="contrato-item">
+          <span class="num">vi.</span>
+          <h3>Documento canônico + SHA-256</h3>
+          <p>O conteúdo confirmado pelo profissional vira hash versionado. O que foi assinado permanece provável.</p>
+        </div>
+        <div class="contrato-item">
+          <span class="num">vii.</span>
+          <h3>QR e consulta pública neutra</h3>
+          <p>Qualquer pessoa confere autenticidade. A resposta pública mostra existência e estado, nunca dado clínico.</p>
+        </div>
+        <div class="contrato-item">
+          <span class="num">viii.</span>
+          <h3>Via física respeitada</h3>
+          <p>Quem imprime tem caminho próprio declarado: prescrição encerrada localmente e item encerrado físico.</p>
+        </div>
+          </div>
+        </div>
+      </details>
+      <p class="contrato-nota">
+        Na lente pública circulam sete tipos consultáveis: receita, atestado, pedido de exame, laudo, encaminhamento, contrarreferência e circulação diagnóstica.
+        O agendamento entra como objeto leve de compromisso, sem custódia, por decisão documentada da arquitetura.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ FEDERAÇÃO / NÃO BLOCKCHAIN ============ -->
+  <section class="federacao sec-pad" id="federacao">
+    <div class="wrap">
+      <p class="section-eyebrow reveal">Protocolo aberto · Desenhado para a gestão federada</p>
+      <h2 class="reveal reveal-d1">Um protocolo para muitas casas.</h2>
+      <p class="sec-sub reveal">
+        Descentralizar a saúde pede regras comuns, posse inequívoca e liberdade para cada instituição hospedar a sua parte.
+        Use o seletor abaixo para comparar o que já roda com o rumo do protocolo.
+      </p>
+
+      <div class="modo-switch" role="group" aria-label="Modo de visualização da arquitetura">
+        <button type="button" class="modo-btn" id="btnModoInstancia" aria-pressed="true">Hoje · Instância na Magalu Cloud</button>
+        <button type="button" class="modo-btn" id="btnModoFederado" aria-pressed="false">Rumo · Nós federados por protocolo</button>
+      </div>
+
+      <div class="diagrama-card reveal">
+
+        <p class="diagrama-dica">Toque em uma instituição para ver o que ela faz.</p>
+        <div class="diagrama-mobile" id="diagramaMobile">
+          <button type="button" class="mob-cidadao" data-node="cidadania" aria-label="Ver papel do cidadão titular">
+            <span class="mc-top">CPF · CHAVE</span>
+            <span class="mc-titulo" style="display:block;">Cidadão titular</span>
+            <span class="mc-desc" style="display:block;">A receita, o exame e o encaminhamento ficam com você.</span>
+          </button>
+          <div class="mob-conector">O titular entrega e recebe nas passagens abaixo</div>
+
+          <div id="mobGrupoInstancia">
+            <div class="mob-inst-box">
+              <div class="mob-inst-label">Instância pública na Magalu Cloud · várias instituições na mesma instalação</div>
+              <button type="button" class="mob-instit selecionado" data-node="hospital">
+                <span class="mc-papel">Prescritor</span>
+                <span class="mc-nome" style="display:block;">Consultório / Hospital</span>
+                <span class="mc-oque" style="display:block;">Emite, deriva correções e recebe retorno</span>
+              </button>
+              <button type="button" class="mob-instit" data-node="laboratorio">
+                <span class="mc-papel">Prestador exame</span>
+                <span class="mc-nome" style="display:block;">Clínica / Laboratório</span>
+                <span class="mc-oque" style="display:block;">Recebe custódia, coleta e libera laudo</span>
+              </button>
+              <button type="button" class="mob-instit" data-node="farmacia">
+                <span class="mc-papel">Dispensador</span>
+                <span class="mc-nome" style="display:block;">Farmácia</span>
+                <span class="mc-oque" style="display:block;">Recebe custódia e dispensa</span>
+              </button>
+              <button type="button" class="mob-instit" data-node="infra">
+                <span class="mc-papel">Memória do trilho</span>
+                <span class="mc-nome" style="display:block;">Ledger + custódia no banco</span>
+                <span class="mc-oque" style="display:block;">Histórico protegido contra edição</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="mobGrupoFederado" hidden>
+            <div class="mob-inst-box">
+              <div class="mob-inst-label">Nó A · Rede hospitalar (servidor próprio)</div>
+              <button type="button" class="mob-instit selecionado" data-node="hospital">
+                <span class="mc-papel">Instância independente</span>
+                <span class="mc-nome" style="display:block;">Consultório / Hospital</span>
+                <span class="mc-oque" style="display:block;">Banco e histórico próprios</span>
+              </button>
+            </div>
+            <div class="mob-inst-box">
+              <div class="mob-inst-label">Nó B · Rede de diagnóstico (servidor próprio)</div>
+              <button type="button" class="mob-instit" data-node="laboratorio">
+                <span class="mc-papel">Instância independente</span>
+                <span class="mc-nome" style="display:block;">Clínica / Laboratório</span>
+                <span class="mc-oque" style="display:block;">Banco e histórico próprios</span>
+              </button>
+            </div>
+            <div class="mob-inst-box">
+              <div class="mob-inst-label">Nó C · Rede de farmácias (servidor próprio)</div>
+              <button type="button" class="mob-instit" data-node="farmacia">
+                <span class="mc-papel">Instância independente</span>
+                <span class="mc-nome" style="display:block;">Farmácia</span>
+                <span class="mc-oque" style="display:block;">Banco e histórico próprios</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="diagrama-wrap">
+          <svg id="diagramaFederacao" viewBox="0 0 800 458" role="img" aria-label="Diagrama interativo de circulação e custódia entre instituições e o cidadão">
+            <defs>
+              <marker id="setaAzul" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e3a8a" opacity="0.45"></path>
+              </marker>
+            </defs>
+
+            <!-- MODO 1: instância única hoje -->
+            <g id="svgModoInstancia">
+              <rect x="30" y="34" width="740" height="410" rx="26" fill="#f7f5f0" stroke="#1e3a8a" stroke-width="1.6" stroke-dasharray="7 6" opacity="0.95"></rect>
+              <text x="54" y="64" fill="#1e3a8a" font-size="13" font-weight="700" letter-spacing="1.2">INSTÂNCIA PÚBLICA PICSAÚDE · MAGALU CLOUD (BRASIL)</text>
+              <text x="54" y="84" fill="#5f6b7d" font-size="11.5">Região Nordeste br-ne1 · banco PostgreSQL 18 em rede interna, sem porta aberta na internet</text>
+
+              <line x1="290" y1="164" x2="346" y2="216" stroke="#1e3a8a" stroke-width="2" opacity="0.25"></line>
+              <line class="trilho-fluxo" x1="290" y1="164" x2="346" y2="216" stroke="#16a34a" stroke-width="2.5"></line>
+
+              <line x1="510" y1="164" x2="454" y2="216" stroke="#1e3a8a" stroke-width="2" opacity="0.25"></line>
+              <line class="trilho-fluxo" x1="510" y1="164" x2="454" y2="216" stroke="#16a34a" stroke-width="2.5"></line>
+
+              <line x1="510" y1="332" x2="454" y2="284" stroke="#1e3a8a" stroke-width="2" opacity="0.25"></line>
+              <line class="trilho-fluxo" x1="510" y1="332" x2="454" y2="284" stroke="#16a34a" stroke-width="2.5"></line>
+
+              <g class="svg-node selecionado" data-node="hospital" tabindex="0" role="button" aria-label="Ver papel do Consultório ou Hospital">
+                <rect class="node-box" x="76" y="118" width="214" height="92" rx="16" fill="#fff" stroke="#e3ddd0"></rect>
+                <text x="94" y="146" fill="#1e3a8a" font-size="10.5" font-weight="700" letter-spacing="1">PRESCRITOR</text>
+                <text x="94" y="172" fill="#1c2b4a" font-size="16" font-weight="700">Consultório / Hospital</text>
+                <text x="94" y="194" fill="#5f6b7d" font-size="11.5">Emite, corrige por derivação</text>
+              </g>
+
+              <g class="svg-node" data-node="laboratorio" tabindex="0" role="button" aria-label="Ver papel do Laboratório">
+                <rect class="node-box" x="510" y="118" width="214" height="92" rx="16" fill="#fff" stroke="#e3ddd0"></rect>
+                <text x="528" y="146" fill="#1e3a8a" font-size="10.5" font-weight="700" letter-spacing="1">PRESTADOR EXAME</text>
+                <text x="528" y="172" fill="#1c2b4a" font-size="16" font-weight="700">Clínica / Laboratório</text>
+                <text x="528" y="194" fill="#5f6b7d" font-size="11.5">Recebe, coleta e libera laudo</text>
+              </g>
+
+              <g class="svg-node" data-node="farmacia" tabindex="0" role="button" aria-label="Ver papel da Farmácia">
+                <rect class="node-box" x="510" y="286" width="214" height="92" rx="16" fill="#fff" stroke="#e3ddd0"></rect>
+                <text x="528" y="314" fill="#1e3a8a" font-size="10.5" font-weight="700" letter-spacing="1">DISPENSADOR</text>
+                <text x="528" y="340" fill="#1c2b4a" font-size="16" font-weight="700">Farmácia</text>
+                <text x="528" y="362" fill="#5f6b7d" font-size="11.5">Recebe custódia e dispensa</text>
+              </g>
+
+              <g class="svg-node" data-node="infra" tabindex="0" role="button" aria-label="Ver papel do núcleo de custódia e ledger">
+                <rect class="node-box" x="76" y="286" width="214" height="92" rx="16" fill="#eef1f8" stroke="#d7def0"></rect>
+                <text x="94" y="314" fill="#1e3a8a" font-size="10.5" font-weight="700" letter-spacing="1">MEMÓRIA DO TRILHO</text>
+                <text x="94" y="340" fill="#1c2b4a" font-size="15.5" font-weight="700">Ledger + custódia</text>
+                <text x="94" y="362" fill="#5f6b7d" font-size="11.5">Histórico protegido contra edição</text>
+              </g>
+            </g>
+
+            <!-- MODO 2: visão federada (vários nós independentes) -->
+            <g id="svgModoFederado" visibility="hidden">
+              <text x="40" y="34" fill="#1e3a8a" font-size="12" font-weight="700" letter-spacing="1.2">VISÃO FEDERADA · CADA NÓ PODE SER HOSPEDADO PELO PRÓPRIO INSTITUTO</text>
+
+              <rect x="56" y="88" width="254" height="138" rx="20" fill="none" stroke="#1e3a8a" stroke-width="1.6" stroke-dasharray="6 5"></rect>
+              <text x="72" y="80" fill="#1c2b4a" font-size="12" font-weight="700">Nó A · Rede hospitalar (servidor A)</text>
+
+              <rect x="490" y="88" width="254" height="138" rx="20" fill="none" stroke="#1e3a8a" stroke-width="1.6" stroke-dasharray="6 5"></rect>
+              <text x="506" y="80" fill="#1c2b4a" font-size="12" font-weight="700">Nó B · Rede de diagnóstico (servidor B)</text>
+
+              <rect x="490" y="256" width="254" height="138" rx="20" fill="none" stroke="#1e3a8a" stroke-width="1.6" stroke-dasharray="6 5"></rect>
+              <text x="506" y="416" fill="#1c2b4a" font-size="12" font-weight="700">Nó C · Rede de farmácias (servidor C)</text>
+
+              <line x1="310" y1="150" x2="490" y2="150" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4 5" marker-end="url(#setaAzul)"></line>
+              <text x="350" y="138" fill="#14532d" font-size="11.5" font-weight="700">mesmo protocolo</text>
+
+              <line x1="290" y1="176" x2="346" y2="226" stroke="#1e3a8a" stroke-width="2" opacity="0.2"></line>
+              <line class="trilho-fluxo" x1="290" y1="176" x2="346" y2="226" stroke="#16a34a" stroke-width="2.5"></line>
+
+              <line x1="510" y1="176" x2="454" y2="226" stroke="#1e3a8a" stroke-width="2" opacity="0.2"></line>
+              <line class="trilho-fluxo" x1="510" y1="176" x2="454" y2="226" stroke="#16a34a" stroke-width="2.5"></line>
+
+              <line x1="510" y1="322" x2="454" y2="284" stroke="#1e3a8a" stroke-width="2" opacity="0.2"></line>
+              <line class="trilho-fluxo" x1="510" y1="322" x2="454" y2="284" stroke="#16a34a" stroke-width="2.5"></line>
+
+              <g class="svg-node selecionado" data-node="hospital" tabindex="0" role="button" aria-label="Ver papel do Consultório ou Hospital">
+                <rect class="node-box" x="76" y="118" width="214" height="92" rx="16" fill="#fff" stroke="#e3ddd0"></rect>
+                <text x="94" y="146" fill="#1e3a8a" font-size="10.5" font-weight="700" letter-spacing="1">INSTÂNCIA INDEPENDENTE</text>
+                <text x="94" y="172" fill="#1c2b4a" font-size="16" font-weight="700">Consultório / Hospital</text>
+                <text x="94" y="194" fill="#5f6b7d" font-size="11.5">Banco e ledger próprios</text>
+              </g>
+
+              <g class="svg-node" data-node="laboratorio" tabindex="0" role="button" aria-label="Ver papel do Laboratório">
+                <rect class="node-box" x="510" y="118" width="214" height="92" rx="16" fill="#fff" stroke="#e3ddd0"></rect>
+                <text x="528" y="146" fill="#1e3a8a" font-size="10.5" font-weight="700" letter-spacing="1">INSTÂNCIA INDEPENDENTE</text>
+                <text x="528" y="172" fill="#1c2b4a" font-size="16" font-weight="700">Clínica / Laboratório</text>
+                <text x="528" y="194" fill="#5f6b7d" font-size="11.5">Banco e ledger próprios</text>
+              </g>
+
+              <g class="svg-node" data-node="farmacia" tabindex="0" role="button" aria-label="Ver papel da Farmácia">
+                <rect class="node-box" x="510" y="286" width="214" height="92" rx="16" fill="#fff" stroke="#e3ddd0"></rect>
+                <text x="528" y="314" fill="#1e3a8a" font-size="10.5" font-weight="700" letter-spacing="1">INSTÂNCIA INDEPENDENTE</text>
+                <text x="528" y="340" fill="#1c2b4a" font-size="16" font-weight="700">Farmácia</text>
+                <text x="528" y="362" fill="#5f6b7d" font-size="11.5">Banco e ledger próprios</text>
+              </g>
+            </g>
+
+            <!-- Cidadão no centro nos dois modos -->
+            <g class="svg-node" data-node="cidadania" tabindex="0" role="button" aria-label="Ver papel do cidadão titular">
+              <circle class="node-circle" cx="400" cy="250" r="64" fill="#dcfce7" stroke="#16a34a" stroke-width="3"></circle>
+              <text x="400" y="234" text-anchor="middle" fill="#14532d" font-size="11" font-weight="700" letter-spacing="1.5">CPF · CHAVE</text>
+              <text x="400" y="258" text-anchor="middle" fill="#14532d" font-size="17" font-weight="700" font-family="Fraunces, Georgia, serif">Cidadão</text>
+              <text x="400" y="278" text-anchor="middle" fill="#14532d" font-size="11">titular</text>
+            </g>
+
+            
           </svg>
         </div>
-      </article>
 
-      <article class="passo">
-        <div class="reveal">
-          <div class="passo-num">02</div>
-          <h3>A posse passa ao cidadão.</h3>
-          <p>
-            Sem aplicativo obrigatório. Sem cadastro em cada farmácia. A receita
-            está onde o cidadão está, ancorada ao CPF dele. A custódia é dele.
-            O sistema sabe disso sem pedir nada em troca.
+        <div class="diagrama-legenda">
+          <p class="modo-caption" id="modoCaption">
+            <strong>O que já roda hoje:</strong> uma instância pública com várias instituições na mesma instalação, na Magalu Cloud.
+            O banco garante uma única posse ativa por objeto e preserva todos os eventos do ledger.
           </p>
-          <span class="estado-chip mono">estado: <b>transferida_paciente</b></span>
+          <div class="node-detail" id="nodeDetail" aria-live="polite">
+            <b>Consultório / Hospital (prescritor)</b>
+            Emite objetos sanitários, deriva correções e renovações, recebe devoluções por erro e fecha o ciclo da contrarreferência. Só atua sobre o que emitiu ou o que voltou para a sua guarda.
+          </div>
         </div>
-        <div class="passo-visual reveal reveal-d1" aria-hidden="true">
-          <svg viewBox="0 0 200 200" fill="none">
-            <circle cx="100" cy="78" r="30" stroke="#1e3a8a" stroke-width="3" fill="#fff"/>
-            <path d="M52 160 q48 -52 96 0" stroke="#1e3a8a" stroke-width="3" fill="#fff"/>
-            <rect x="118" y="46" width="56" height="36" rx="7" fill="#16a34a"/>
-            <line x1="130" y1="60" x2="162" y2="60" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-            <line x1="130" y1="71" x2="150" y2="71" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-        </div>
-      </article>
+      </div>
 
-      <article class="passo">
-        <div class="reveal">
-          <div class="passo-num">03</div>
-          <h3>No balcão, um gesto basta.</h3>
-          <p>
-            O dispensador recebe a custódia com a chave de apresentação. Faltou
-            um item? Ele volta à carteira e pode ser buscado em outra farmácia.
-            A prescrição não morre no caixa. Erro identificado? O item retorna
-            ao prescritor, com o caminho inteiro registrado.
-          </p>
-          <span class="estado-chip mono">estado: <b>em_custodia</b></span>
+      <div class="cmp-grid reveal">
+        <div class="cmp-col">
+          <h3>O silo central</h3>
+          <p>O modelo que a saúde já conhece, e onde ela se perde.</p>
+          <ul>
+            <li>Cada instituição guarda a sua versão da verdade.</li>
+            <li>Integrar exige convênio, projeto e tradutor caro entre sistemas.</li>
+            <li>O cidadão costura o cuidado com papel e PDF na mochila.</li>
+          </ul>
         </div>
-        <div class="passo-visual reveal reveal-d1" aria-hidden="true">
-          <svg viewBox="0 0 200 200" fill="none">
-            <rect x="40" y="96" width="120" height="58" rx="10" stroke="#1e3a8a" stroke-width="3" fill="#fff"/>
-            <rect x="82" y="40" width="36" height="36" rx="8" fill="#16a34a"/>
-            <path d="M100 48 v20 M90 58 h20" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
-            <line x1="58" y1="116" x2="142" y2="116" stroke="#e3ddd0" stroke-width="5" stroke-linecap="round"/>
-            <line x1="58" y1="132" x2="118" y2="132" stroke="#e3ddd0" stroke-width="5" stroke-linecap="round"/>
-          </svg>
+        <div class="cmp-col">
+          <h3>Blockchain</h3>
+          <p>Serve quando as partes precisam de um registro comum sem confiar umas nas outras.</p>
+          <ul>
+            <li>Acrescenta uma rede de consenso para operar e manter.</li>
+            <li>Pede que o dado de saúde fique guardado fora da cadeia.</li>
+            <li>Ainda precisa de regras para dizer quem está com o documento.</li>
+          </ul>
         </div>
-      </article>
+        <div class="cmp-col vencedor">
+          <h3>O protocolo PicSaúde</h3>
+          <p>Infraestrutura de trilho, com verdade de banco e posse de cidadão.</p>
+          <ul>
+            <li>Imutabilidade gravada por regra do banco, em PostgreSQL e SQLite.</li>
+            <li>Cada passagem de mão tem autor, data e motivo registrados.</li>
+            <li>Software livre AGPL: qualquer instituição pode ler, auditar e instalar.</li>
+          </ul>
+        </div>
+      </div>
 
-      <article class="passo">
-        <div class="reveal">
-          <div class="passo-num">04</div>
-          <h3>Cada entrega é um fato.</h3>
-          <p>
-            Item a item, a dispensação vira registro no ledger imutável. A soma
-            do entregue jamais passa do prescrito. Quando o último item chega às
-            mãos do cidadão, a jornada se encerra. Com recibo, não com memória.
-          </p>
-          <span class="estado-chip mono">estado: <b>dispensada</b></span>
-        </div>
-        <div class="passo-visual reveal reveal-d1" aria-hidden="true">
-          <svg viewBox="0 0 200 200" fill="none">
-            <circle cx="100" cy="100" r="58" stroke="#1e3a8a" stroke-width="3" fill="#fff"/>
-            <circle cx="100" cy="100" r="40" fill="#dcfce7"/>
-            <path d="M82 100 l13 13 l25 -27" stroke="#16a34a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-      </article>
+      <p class="federacao-frase reveal">Para o SUS, descentralizar é <em>devolver a posse ao cidadão e abrir o trilho para quem cuida.</em></p>
+    </div>
+  </section>
 
-      <div class="jornada-fecho reveal">
-        <p class="objetos-lista">
-          <b>Receita</b> · <b>Atestado</b> · <b>Pedido de exame</b> · <b>Laudo</b> · <b>Encaminhamento</b> · <b>Contrarreferência</b> · <b>Circulação diagnóstica</b>
-        </p>
-        <p class="grande">Tudo que circula na saúde viaja assim.<br><em>Toda a jornada registrada. Nenhum atrito sentido.</em></p>
+  <!-- ============ JORNADA: O CIDADÃO É O TITULAR ============ -->
+  <section class="jornada sec-pad" id="jornada">
+    <div class="wrap">
+      <p class="section-eyebrow reveal">A prova · Três circulações completas</p>
+      <h2 class="reveal reveal-d1">O cidadão é o <em>titular.</em></h2>
+      <p class="sec-sub reveal">
+        A receita, o pedido de exame e o encaminhamento ficam com você. Seguem para a farmácia, o laboratório ou o especialista quando você entrega. Cada passagem de mão fica registrada.
+      </p>
+
+      <div class="circ-tabs" role="tablist" aria-label="Circulações do protocolo">
+        <button type="button" class="circ-tab" role="tab" id="tab-receita" aria-controls="circ-receita" aria-selected="true" data-circ="receita">Receita e farmácia</button>
+        <button type="button" class="circ-tab" role="tab" id="tab-exame" aria-controls="circ-exame" aria-selected="false" tabindex="-1" data-circ="exame">Exame e laudo</button>
+        <button type="button" class="circ-tab" role="tab" id="tab-encaminhamento" aria-controls="circ-encaminhamento" aria-selected="false" tabindex="-1" data-circ="encaminhamento">Encaminhamento e volta</button>
+      </div>
+
+      <div class="circ-panel" role="tabpanel" id="circ-receita" aria-labelledby="tab-receita">
+        <div class="bilhete">
+          <div class="bilhete-topo">
+            <span class="bilhete-titulo">Bilhete de viagem 01 · Receita digital</span>
+            <span class="bilhete-sub mono">prescritor → cidadão → farmácia → cuidado</span>
+          </div>
+          <div class="rota">
+            <div class="rota-trilho">
+              <div class="parada">
+                <span class="ponto"></span>
+                <div class="p-lugar">1 · Prescritor emite</div>
+                <div class="p-posse">Custódia inicial: prescritor</div>
+                <span class="p-estado mono">pendente</span>
+              </div>
+              <div class="parada cidadao">
+                <span class="ponto"></span>
+                <div class="p-lugar">2 · Passa ao cidadão</div>
+                <div class="p-posse">Custódia: cidadão (carteira)</div>
+                <span class="p-estado mono">transferida_paciente</span>
+              </div>
+              <div class="parada">
+                <span class="ponto"></span>
+                <div class="p-lugar">3 · Apresenta na farmácia</div>
+                <div class="p-posse">Custódia: dispensador</div>
+                <span class="p-estado mono">em_custodia</span>
+              </div>
+              <div class="parada cidadao">
+                <span class="ponto"></span>
+                <div class="p-lugar">4 · Entrega registrada</div>
+                <div class="p-posse">Jornada concluída</div>
+                <span class="p-estado mono">dispensada</span>
+              </div>
+            </div>
+          </div>
+          <div class="bilhete-corpo">
+            <div class="carimbo-wrap">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs><path id="carimboPath1" d="M 100,100 m -72,0 a 72,72 0 1,1 144,0 a 72,72 0 1,1 -144,0"></path></defs>
+                <circle cx="100" cy="100" r="92" fill="none" stroke="#16a34a" stroke-width="2.5" opacity="0.85"></circle>
+                <circle cx="100" cy="100" r="56" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"></circle>
+                <text fill="#14532d" font-size="11.2" font-weight="700" letter-spacing="3.36"><textPath href="#carimboPath1">O CIDADÃO É O TITULAR · O CIDADÃO É O TITULAR · </textPath></text>
+                <text x="100" y="94" text-anchor="middle" fill="#1e3a8a" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="22">posse</text>
+                <text x="100" y="118" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">ancorada ao CPF</text>
+              </svg>
+            </div>
+            <div class="bilhete-regras">
+              <ul>
+                <li><strong>A receita continua valendo depois da dispensação parcial.</strong> O item que fica de fora da compra volta a pendente e pode ser dispensado em outra farmácia.</li>
+                <li><strong>O entregue respeita o limite do prescrito.</strong> A soma das dispensações por item é protegida no banco.</li>
+                <li><strong>O estorno vira um novo registro.</strong> A dispensação original permanece na história.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="circ-panel" role="tabpanel" id="circ-exame" aria-labelledby="tab-exame" hidden>
+        <div class="bilhete">
+          <div class="bilhete-topo">
+            <span class="bilhete-titulo">Bilhete de viagem 02 · Pedido de exame e laudo</span>
+            <span class="bilhete-sub mono">prescritor → cidadão → laboratório → ciência</span>
+          </div>
+          <div class="rota">
+            <div class="rota-trilho">
+              <div class="parada">
+                <span class="ponto"></span>
+                <div class="p-lugar">1 · Prescritor solicita</div>
+                <div class="p-posse">Objeto emitido com identidade</div>
+                <span class="p-estado mono">emitido</span>
+              </div>
+              <div class="parada cidadao">
+                <span class="ponto"></span>
+                <div class="p-lugar">2 · Cidadão leva e entrega</div>
+                <div class="p-posse">Custódia: cidadão, depois lab</div>
+                <span class="p-estado mono">custódia transferida</span>
+              </div>
+              <div class="parada">
+                <span class="ponto"></span>
+                <div class="p-lugar">3 · Coleta e laudo</div>
+                <div class="p-posse">Prestador executa e libera</div>
+                <span class="p-estado mono">coletado → liberado</span>
+              </div>
+              <div class="parada cidadao">
+                <span class="ponto"></span>
+                <div class="p-lugar">4 · Cidadão abre o laudo</div>
+                <div class="p-posse">Abrir é dar ciência</div>
+                <span class="p-estado mono">ciencia_paciente</span>
+              </div>
+            </div>
+          </div>
+          <div class="bilhete-corpo">
+            <div class="carimbo-wrap">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs><path id="carimboPath2" d="M 100,100 m -72,0 a 72,72 0 1,1 144,0 a 72,72 0 1,1 -144,0"></path></defs>
+                <circle cx="100" cy="100" r="92" fill="none" stroke="#16a34a" stroke-width="2.5" opacity="0.85"></circle>
+                <circle cx="100" cy="100" r="56" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"></circle>
+                <text fill="#14532d" font-size="11.2" font-weight="700" letter-spacing="3.36"><textPath href="#carimboPath2">O CIDADÃO É O TITULAR · O CIDADÃO É O TITULAR · </textPath></text>
+                <text x="100" y="94" text-anchor="middle" fill="#1e3a8a" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="22">ciência</text>
+                <text x="100" y="118" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">ao abrir o laudo</text>
+              </svg>
+            </div>
+            <div class="bilhete-regras">
+              <ul>
+                <li><strong>Agendar é compromisso. Entregar é posse.</strong> Marcar a data mantém a posse onde está. Quem responde "onde está" é a custódia.</li>
+                <li><strong>Abrir o laudo dá ciência.</strong> Quando a abertura cobre todos os itens que têm laudo, o pedido transita para encerrado no mesmo ato, dentro do banco.</li>
+                <li><strong>O laudo sustenta a ciência.</strong> Item com resultado e sem laudo mantém o pedido aberto, aguardando o documento que dá ciência.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="circ-panel" role="tabpanel" id="circ-encaminhamento" aria-labelledby="tab-encaminhamento" hidden>
+        <div class="bilhete">
+          <div class="bilhete-topo">
+            <span class="bilhete-titulo">Bilhete de viagem 03 · Encaminhamento e contrarreferência</span>
+            <span class="bilhete-sub mono">origem → cidadão → especialista → origem</span>
+          </div>
+          <div class="rota">
+            <div class="rota-trilho">
+              <div class="parada cidadao">
+                <span class="ponto"></span>
+                <div class="p-lugar">1 · Origem emite</div>
+                <div class="p-posse">Custódia nasce no cidadão</div>
+                <span class="p-estado mono">emitido</span>
+              </div>
+              <div class="parada">
+                <span class="ponto"></span>
+                <div class="p-lugar">2 · Cidadão entrega</div>
+                <div class="p-posse">Custódia: prescritor destino</div>
+                <span class="p-estado">custódia ao destino</span>
+              </div>
+              <div class="parada cidadao">
+                <span class="ponto"></span>
+                <div class="p-lugar">3 · Atendimento</div>
+                <div class="p-posse">Custódia volta ao cidadão</div>
+                <span class="p-estado mono">atendido</span>
+              </div>
+              <div class="parada">
+                <span class="ponto"></span>
+                <div class="p-lugar">4 · Contrarreferência vai direto à origem</div>
+                <div class="p-posse">Nasce com custódia na origem</div>
+                <span class="p-estado mono">contrarreferido → encerrado</span>
+              </div>
+            </div>
+          </div>
+          <div class="bilhete-corpo">
+            <div class="carimbo-wrap">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs><path id="carimboPath3" d="M 100,100 m -72,0 a 72,72 0 1,1 144,0 a 72,72 0 1,1 -144,0"></path></defs>
+                <circle cx="100" cy="100" r="92" fill="none" stroke="#16a34a" stroke-width="2.5" opacity="0.85"></circle>
+                <circle cx="100" cy="100" r="56" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"></circle>
+                <text fill="#14532d" font-size="11.2" font-weight="700" letter-spacing="3.36"><textPath href="#carimboPath3">O CIDADÃO É O TITULAR · O CIDADÃO É O TITULAR · </textPath></text>
+                <text x="100" y="94" text-anchor="middle" fill="#1e3a8a" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="22">retorno</text>
+                <text x="100" y="118" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">direto à origem</text>
+              </svg>
+            </div>
+            <div class="bilhete-regras">
+              <ul>
+                <li><strong>O cidadão entrega ao especialista.</strong> Depois do atendimento, o encaminhamento volta para ele. A contrarreferência segue direto para quem encaminhou.</li>
+                <li><strong>Agendar é compromisso.</strong> Marcar a data mantém a posse onde está.</li>
+                <li><strong>Ciência de ciclo é explícita.</strong> A contrarreferência é objeto derivado com ledger e custódia próprios. A origem declara ciência e encerra.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ LENTE ============ -->
+  <!-- ============ LENTE DE AUDITORIA ============ -->
   <section class="lente" id="lente">
-    <div class="wrap reveal">
+    <div class="wrap">
       <p class="section-eyebrow">Lente de auditoria</p>
       <h2>Uma chave.<br>Toda a jornada.</h2>
       <p class="lente-sub">
-        Qualquer objeto em circulação pode ser consultado. Use a chave de
-        circulação ou o protocolo. A visão é neutra: existência e estado.
-        Nunca dados clínicos.
+        Qualquer objeto em circulação pode ser consultado. Use a chave de circulação ou o protocolo.
+        A visão é neutra: existência e estado. Nunca dados clínicos.
       </p>
 
-      <form class="lente-form" id="lenteForm">
-        <input class="lente-input mono" type="text" id="lenteInput"
-               placeholder="protocolo ou chave de circulação"
-               aria-label="Protocolo ou chave de circulação">
-        <button class="lente-btn" type="submit">Consultar</button>
+      <form id="lenteForm" class="lente-form">
+        <input id="lenteInput" class="lente-input mono" type="text" autocomplete="off" placeholder="protocolo ou chave de circulação" aria-label="Protocolo ou chave de circulação">
+        <button type="submit" class="lente-btn">Consultar</button>
       </form>
-      <p class="lente-hint">Consulta real — qualquer protocolo emitido na plataforma responde aqui. O cartão abaixo é um exemplo ilustrativo até você consultar um de verdade.</p>
 
-      <div class="lente-result visivel" id="lenteResult" role="status">
+      <p class="lente-hint">
+        Consulta real: qualquer protocolo emitido na plataforma responde aqui. O cartão abaixo é um exemplo ilustrativo até você consultar um de verdade.
+      </p>
+
+      <div id="lenteResult" class="lente-result visivel">
         <div class="lente-result-top">
-          <span class="lente-result-tipo">Objeto localizado</span>
+          <span class="lente-result-tipo">Receita digital</span>
           <span class="chip">exemplo ilustrativo</span>
         </div>
         <div class="lente-result-rows">
-          <div class="lente-result-row"><span>Protocolo</span><span class="mono" id="resProto">7f3a9c…c2d1</span></div>
-          <div class="lente-result-row"><span>Tipo de objeto</span><span>Receita digital</span></div>
+          <div class="lente-result-row"><span>Protocolo</span><span class="mono">7f3a9c…c2d1</span></div>
           <div class="lente-result-row"><span>Estado</span><span>Dispensada. Jornada concluída.</span></div>
           <div class="lente-result-row"><span>Dados clínicos</span><span>Não exibidos. Visão de auditoria.</span></div>
         </div>
-        <p class="lente-result-nota">
-          A lente responde <em>que</em> o objeto existe e <em>onde</em> ele está.
-          O que ele contém fica entre o cidadão e quem cuida dele.
-        </p>
+        <p class="lente-result-nota">A lente responde que o objeto existe e onde ele está. O que está escrito dentro dele só pertence a quem cuida e a quem recebe cuidado.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOBERANIA: HOSPEDADO NO BRASIL NA MAGALU CLOUD ============ -->
+  <section class="soberania sec-pad" id="soberania">
+    <div class="wrap">
+      <div class="soberania-grid">
+        <div>
+          <p class="section-eyebrow reveal">Soberania digital · Novo endereço</p>
+          <h2 class="reveal reveal-d1">Hospedado no Brasil.<br><em>Na Magalu Cloud.</em></h2>
+          <p class="sec-sub reveal">
+            O site, o banco e a cópia da lista de espera ficam no Brasil, em nuvem brasileira, sob a legislação brasileira.
+          </p>
+
+          <div class="sob-fatos reveal">
+            <div class="sob-fato">
+              <span class="ic">✓</span>
+              <div>
+                <h3>Sob jurisdição brasileira e LGPD</h3>
+                <p>Dados armazenados no país, sob a LGPD, com custo em reais.</p>
+              </div>
+            </div>
+            <div class="sob-fato">
+              <span class="ic">✓</span>
+              <div>
+                <h3>Duas regiões no Brasil, longe uma da outra</h3>
+                <p>Aplicação e banco rodam na região Nordeste (br-ne1). A cópia de segurança da lista de espera fica na Sudeste (br-se1).</p>
+              </div>
+            </div>
+            <div class="sob-fato">
+              <span class="ic">✓</span>
+              <div>
+                <h3>Fechado por desenho</h3>
+                <p>PostgreSQL 18 sem porta aberta na internet e sem interface direta com a rua. Só a borda HTTPS recebe conexão de fora.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="transparencia-box reveal">
+            <strong>Transparência de ambiente:</strong> receitas, exames e pacientes da demo são fictícios e reiniciados todo dia. A lista de espera guarda o nome e o e-mail reais de quem se inscreve, só para contato. Um ambiente piloto com pacientes tem desenho e governança próprios.
+          </div>
+        </div>
+
+        <div class="mapa-card reveal reveal-d1" aria-label="Mapa do Brasil indicando as regiões de hospedagem na Magalu Cloud">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:2px 6px 12px; border-bottom:1px solid var(--line); margin-bottom:10px;">
+            <span style="font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint);">Mapa de hospedagem</span>
+            <span style="display:inline-flex; align-items:center; gap:6px; background:var(--blue); color:#fff; font-size:12px; font-weight:700; border-radius:999px; padding:5px 12px;">
+              <span style="width:7px; height:7px; border-radius:50%; background:var(--green-soft);"></span>Hospedado no Brasil
+            </span>
+          </div>
+          <svg viewBox="0 0 400 420" role="img" aria-label="Brasil com nós br-ne1 no Nordeste e br-se1 no Sudeste">
+            <defs>
+              <linearGradient id="terraBrasil" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f7f5f0"></stop>
+                <stop offset="100%" stop-color="#e9f7ee"></stop>
+              </linearGradient>
+              <pattern id="gradeBrasil" width="14" height="14" patternUnits="userSpaceOnUse">
+                <circle cx="1.5" cy="1.5" r="1" fill="#1e3a8a" opacity="0.12"></circle>
+              </pattern>
+            </defs>
+
+            <!-- Silhueta cartográfica simplificada do Brasil -->
+            <path id="brasilSilhueta"
+              d="M 142,18 L 168,24 L 220,26 L 231,48 L 249,83 L 287,94 L 309,98 L 339,106 L 362,117 L 374,133 L 371,148 L 364,164 L 352,177 L 339,197 L 328,228 L 323,267 L 297,294 L 269,303 L 249,338 L 225,361 L 205,397 L 172,358 L 188,332 L 196,316 L 185,289 L 167,255 L 167,226 L 135,196 L 98,177 L 95,164 L 38,144 L 22,142 L 56,113 L 83,70 L 88,48 Z"
+              fill="url(#terraBrasil)" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></path>
+            <use href="#brasilSilhueta" fill="url(#gradeBrasil)" stroke="none"></use>
+
+            <!-- Trilho entre regiões -->
+            <path d="M 334,114 C 315,175 295,235 270,292" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-dasharray="5 5" class="trilho-fluxo"></path>
+
+            <!-- Nó Nordeste br-ne1 -->
+            <circle cx="337" cy="109" r="8" fill="#16a34a" opacity="0.35" class="pulso"></circle>
+            <circle cx="337" cy="109" r="6.5" fill="#16a34a" stroke="#fff" stroke-width="2.5"></circle>
+            <line x1="316" y1="114" x2="329" y2="111" stroke="#16a34a" stroke-width="1.5"></line>
+            <rect x="136" y="96" width="180" height="36" rx="8" fill="#fff" stroke="#e3ddd0"></rect>
+            <text x="147" y="111" fill="#14532d" font-size="11" font-weight="700">br-ne1 · Nordeste</text>
+            <text x="147" y="125" fill="#5f6b7d" font-size="10">Site e banco PostgreSQL</text>
+
+            <!-- Nó Sudeste br-se1 -->
+            <circle cx="266" cy="297" r="8" fill="#1e3a8a" opacity="0.25" class="pulso"></circle>
+            <circle cx="266" cy="297" r="6.5" fill="#1e3a8a" stroke="#fff" stroke-width="2.5"></circle>
+            <line x1="254" y1="297" x2="258" y2="297" stroke="#1e3a8a" stroke-width="1.5"></line>
+            <rect x="60" y="279" width="194" height="36" rx="8" fill="#fff" stroke="#e3ddd0"></rect>
+            <text x="71" y="294" fill="#1e3a8a" font-size="11" font-weight="700">br-se1 · Sudeste</text>
+            <text x="71" y="308" fill="#5f6b7d" font-size="10">Cópia da lista de espera</text>
+          </svg>
+          <div class="mapa-footer">
+            <span>Nuvem: <b>Magalu Cloud</b></span>
+            <span>Moeda de custo: <b>real (R$)</b></span>
+            <span>Lei aplicável: <b>LGPD</b></span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ============ PRINCÍPIOS ============ -->
-  <section class="principios" id="principios">
+  <section class="principios sec-pad" id="principios">
     <div class="wrap">
       <p class="section-eyebrow reveal">Princípios</p>
       <h2 class="reveal reveal-d1">Feito para merecer confiança.</h2>
 
-      <div class="principios-grid reveal reveal-d2">
+      <div class="principios-grid reveal">
         <div class="principio">
           <h3><span class="simbolo">§</span> Imutável</h3>
-          <p>
-            Emitido, é lei. Nenhum objeto sanitário é editado depois de emitido.
-            Toda correção é um novo objeto derivado, ligado ao anterior.
-            O ledger nunca recebe correção. Só fatos novos.
-          </p>
+          <p>Emitido, é lei. Nenhum objeto sanitário é editado depois de emitido. Toda correção é um novo objeto derivado, ligado ao anterior. O ledger nunca recebe correção. Só fatos novos.</p>
         </div>
         <div class="principio">
           <h3><span class="simbolo">◈</span> Rastreável</h3>
-          <p>
-            Quem emitiu. Quem recebeu. Onde esteve. Quando mudou de mãos.
-            A cadeia de custódia é explícita e auditável por quem tem papel na jornada.
-            Sem expor um único dado clínico.
-          </p>
+          <p>Quem emitiu. Quem recebeu. Onde esteve. Quando mudou de mãos. A cadeia de custódia é explícita e auditável por quem tem papel na jornada. Sem expor um único dado clínico.</p>
         </div>
         <div class="principio">
           <h3><span class="simbolo">→</span> Sem atrito</h3>
-          <p>
-            A movimentação do objeto, ancorada ao CPF do cidadão, é a régua
-            da casa. Atrito percebido na circulação é defeito.
-            E se trata como tal.
-          </p>
+          <p>A movimentação do objeto, ancorada ao CPF do cidadão, é a régua da casa. Atrito percebido na circulação é defeito. E se trata como tal.</p>
+        </div>
+        <div class="principio">
+          <h3><span class="simbolo">⊞</span> Aberto</h3>
+          <p>Protocolo claro e código sob licença AGPL-3.0. Qualquer instituição pode ler, auditar e implantar nos termos da licença.</p>
         </div>
       </div>
 
-      <div class="numeros reveal reveal-d1">
+      <div class="numeros reveal">
         <div class="numero"><b>1</b><span>disciplina de ledger. Todo gesto é fato imutável.</span></div>
-        <div class="numero"><b>7</b><span>tipos de objeto em circulação</span></div>
+        <div class="numero"><b>7</b><span>tipos de objeto consultáveis na lente pública</span></div>
         <div class="numero"><b>0</b><span>papel obrigatório na jornada</span></div>
+        <div class="numero"><b>100%</b><span>da demo pública hospedada no Brasil</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ FAQ ============
-       Accordion nativo: <details>/<summary>. A resposta nasce no HTML e abre
-       por comportamento do navegador — sem uma linha de JavaScript. -->
+  <!-- ============ FAQ ============ -->
   <section class="faq" id="faq">
     <div class="wrap">
       <h2 class="reveal">Perguntas de quem acabou de chegar</h2>
 
-      <div class="faq-lista reveal reveal-d1">
+      <div class="faq-lista reveal">
+        <details class="faq-item">
+          <summary>PicSaúde é um sistema ou um protocolo?</summary>
+          <div class="faq-resposta">
+            <p>O protocolo vem primeiro. São as regras públicas que definem a identidade de um objeto sanitário, quem tem a custódia dele e como sua memória fica gravada.</p>
+            <p>As telas e estações são a demonstração funcionando. Como no Pix, muitas instituições podem adotar as mesmas regras.</p>
+          </div>
+        </details>
 
         <details class="faq-item">
           <summary>O que é um "objeto sanitário"?</summary>
           <div class="faq-resposta">
             <p>
-              É qualquer documento do cuidado que precisa circular.
-              A receita, o pedido de exame, o laudo, o atestado, o encaminhamento.
+            É qualquer documento do cuidado que precisa circular.
+            A receita, o pedido de exame, o laudo, o atestado, o encaminhamento.
             </p>
             <p>
-              Hoje são papéis que você carrega de um lado para o outro.
-              Aqui são digitais. Têm identidade própria e um histórico que ninguém apaga.
+            Hoje são papéis que você carrega de um lado para o outro.
+            Aqui são digitais. Têm identidade própria e um histórico que ninguém apaga.
             </p>
           </div>
         </details>
@@ -730,33 +1431,62 @@
           <summary>O que é "custódia"?</summary>
           <div class="faq-resposta">
             <p>
-              Quem detém o documento neste momento. A resposta é sempre uma e sempre sabida.
-              O padrão é o cidadão. Como a chave do Pix, o documento mora com quem ele serve.
+            Quem detém o documento neste momento. A resposta é sempre uma e sempre sabida.
+            O padrão é o cidadão. Como a chave do Pix, o documento mora com quem ele serve.
             </p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>O que significa "o cidadão é o titular"?</summary>
+          <div class="faq-resposta">
+            <p>O documento é de quem recebe o cuidado. Fica com essa pessoa e segue para a farmácia, o laboratório ou o especialista quando ela entrega. A receita também pode sair impressa.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Por que vocês dizem que dispensa blockchain?</summary>
+          <div class="faq-resposta">
+            <p>Porque o problema do SUS é documento solto, posse ambígua e histórico que se apaga.</p>
+            <p>O PicSaúde resolve isso com ferramentas simples de auditar: imutabilidade protegida pelo próprio banco, posse única garantida pelo banco, código aberto e cidadão no centro da custódia.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Onde os dados ficam hospedados agora?</summary>
+          <div class="faq-resposta">
+            <p>A aplicação e o banco da demo pública ficam no Brasil, na Magalu Cloud, na região Nordeste. A cópia de segurança da lista de espera fica na região Sudeste.</p>
+            <p>Receitas, exames e pacientes da demo são fictícios e reiniciados todo dia. A lista de espera guarda o nome e o e-mail reais de quem se inscreve, só para contato. Um ambiente piloto com pacientes tem governança e desenho próprios.</p>
           </div>
         </details>
 
         <details class="faq-item">
           <summary>A consulta pública mostra meus dados?</summary>
           <div class="faq-resposta">
-            <p>
-              Não. Mostra apenas que o objeto existe e em que estado está.
-            </p>
-            <p>
-              É como o registro da portaria do prédio. Anota quem entrou e quando.
-              Nunca o que há dentro dos apartamentos. Ninguém vê remédio, dose ou diagnóstico.
-            </p>
+            <p>Não. Mostra apenas que o objeto existe e em que estado está.</p>
+            <p>É como o registro da portaria do prédio. Anota quem entrou e quando. Nunca o que há dentro dos apartamentos. Ninguém vê remédio, dose ou diagnóstico.</p>
           </div>
         </details>
 
         <details class="faq-item">
           <summary>Dados clínicos são vendidos ou monetizados?</summary>
           <div class="faq-resposta">
-            <p>
-              Não. O valor está no trilho, não no que passa por ele.
-              A custódia é do cidadão. O que é público se limita a existência e estado.
-              E o código é aberto para qualquer um conferir.
-            </p>
+            <p>Não. O valor está no trilho. A custódia é do cidadão. O que é público se limita a existência e estado. E o código é aberto para qualquer um conferir.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>E se faltar internet?</summary>
+          <div class="faq-resposta">
+            <p>A receita pode ser impressa. A emissão em papel fica registrada como tal. O cuidado segue no papel.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>O que significam o verde e o amarelo na prescrição?</summary>
+          <div class="faq-resposta">
+            <p>É o semáforo de apoio à decisão. Verde quando o remédio consta na lista oficial para aquela condição. Amarelo quando não consta. Sempre com a fonte citada.</p>
+            <p>Amarelo é um aviso. A decisão continua sendo do profissional.</p>
           </div>
         </details>
 
@@ -764,32 +1494,7 @@
           <summary>Preciso instalar um aplicativo?</summary>
           <div class="faq-resposta">
             <p>
-              Não. A carteira do cidadão funciona no navegador, ancorada ao seu CPF.
-            </p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>E se faltar internet?</summary>
-          <div class="faq-resposta">
-            <p>
-              A receita pode ser impressa. A emissão em papel fica registrada como tal.
-              O trilho não se quebra quando a ponte cai.
-            </p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>O que significam o verde e o amarelo na prescrição?</summary>
-          <div class="faq-resposta">
-            <p>
-              É o semáforo de apoio à decisão. Verde quando o remédio consta na lista
-              oficial para aquela condição. Amarelo quando não consta.
-              Sempre com a fonte citada.
-            </p>
-            <p>
-              Amarelo não é proibição. É honestidade.
-              A decisão continua sendo do profissional.
+            Não. A carteira do cidadão funciona no navegador, ancorada ao seu CPF.
             </p>
           </div>
         </details>
@@ -809,14 +1514,9 @@
         <details class="faq-item">
           <summary>Como posso ver funcionando?</summary>
           <div class="faq-resposta">
-            <p>
-              Você está convidado. Esta vitrine é pública.
-              Entre no Consultório de demonstração.
-              Acompanhe o objeto na Carteira Cidadã e consulte na lente.
-            </p>
+            <p>Você está convidado. Entre no Consultório de demonstração, acompanhe o objeto na Carteira Cidadã e consulte na lente.</p>
           </div>
         </details>
-
       </div>
     </div>
   </section>
@@ -828,20 +1528,21 @@
     <div class="footer-sign reveal">
       <img src="logo-picsaude.png" alt="PicSaúde">
       <p class="assinatura"><b>PicSaúde.</b> Feito para o SUS<span class="coracao">.</span></p>
-      <p class="sub">Feito com carinho para quem cuida. E para quem precisa de cuidado.</p>
+      <p class="sub">Protocolo aberto de objetos sanitários. Infraestrutura no Brasil. Cidadão no centro.</p>
     </div>
     <div class="footer-grid reveal reveal-d1">
       <div class="footer-ded">
-        <p>Uma infraestrutura pública de confiança para os objetos que circulam na saúde brasileira.</p>
-        <p>Cada receita, exame, laudo e encaminhamento viaja com identidade própria,
-           custódia explícita e memória imutável.</p>
+        <p>Um protocolo aberto de proteção de objetos sanitários, desenhado para a gestão federada.</p>
+        <p>Cada receita, exame, laudo e encaminhamento viaja com identidade própria, custódia explícita e memória imutável.</p>
       </div>
       <div class="footer-links">
         <div class="footer-col">
-          <b>Plataforma</b>
-          <a href="#jornada">A jornada</a>
+          <b>Protocolo</b>
+          <a href="#protocolo">A tese do trilho</a>
+          <a href="#federacao">Gestão federada</a>
+          <a href="#jornada">O cidadão titular</a>
+          <a href="#soberania">Magalu Cloud</a>
           <a href="#lente">Lente de auditoria</a>
-          <a href="#principios">Princípios</a>
           <a href="#faq">Perguntas</a>
           <a href="entrar.html">Lista de espera</a>
           <a href="https://github.com/Tonaco-13/PicSaude" target="_blank" rel="noopener noreferrer">Código-fonte (GitHub)</a>
@@ -857,101 +1558,71 @@
       </div>
     </div>
     <p class="footer-legal">
-      PicSaúde © 2026 — Sistema de prescrição digital com assinatura ICP-Brasil.<br>
-      Distribuído sob GNU AGPL-3.0 — software livre.<br>
-      Programa de computador registrado no INPI — BR 51 2026 002267-3.
-      PicSaúde™ — pedidos de marca em análise no INPI (proc. 943014573 · 943014883).<br>
+      PicSaúde © 2026 · Protocolo aberto de circulação e custódia de objetos sanitários.<br>
+      Distribuído sob GNU AGPL-3.0 · software livre.<br>
+      Programa de computador registrado no INPI · BR 51 2026 002267-3. PicSaúde™ · pedidos de marca em análise no INPI (proc. 943014573 · 943014883).<br>
       <a href="https://github.com/Tonaco-13/PicSaude/blob/main/docs/institucional/PJ324-2026.md" target="_blank" rel="noopener noreferrer">Um projeto de extensão da Engenharia Biomédica do CTG, Universidade Federal de Pernambuco.</a><br>
-      Contato: <a href="mailto:contato@picsaude.com.br" style="color: inherit;">contato@picsaude.com.br</a>.
+      Contato: <a href="mailto:contato@picsaude.com.br">contato@picsaude.com.br</a>.
     </p>
   </div>
 </footer>
 
+
 <script src="lente.js"></script>
 <script>
-  // Lente real (TICKET-J.11, componente compartilhado `lente.js`): consulta
-  // de verdade contra /public/* (neutros por construção — sem sessão,
-  // circulação autenticada nem entra em jogo aqui, exatamente o escopo de
-  // um visitante anônimo na abertura). O cartão ilustrativo abaixo é o
-  // estado de REPOUSO da seção (rótulo "exemplo ilustrativo" — nunca
-  // resultado de busca real) — some assim que a primeira consulta de
-  // verdade responde, achada ou não.
+  // Lente de auditoria (compatível com o componente real `lente.js`).
   (function () {
-    var _resultoOriginal = document.getElementById('lenteResult').innerHTML;
+    var resEl = document.getElementById('lenteResult');
+    var input = document.getElementById('lenteInput');
+    var form = document.getElementById('lenteForm');
+    var originalHtml = resEl.innerHTML;
 
-    function mostrarIlustrativo() {
-      var res = document.getElementById('lenteResult');
-      res.innerHTML = _resultoOriginal;
-      res.classList.add('visivel');
+    function mostrarHtml(html) {
+      resEl.innerHTML = html;
+      resEl.classList.remove('visivel');
+      void resEl.offsetWidth;
+      resEl.classList.add('visivel');
     }
-
-    function mostrarCard(html) {
-      var res = document.getElementById('lenteResult');
-      res.innerHTML = html;
-      res.classList.remove('visivel');
-      void res.offsetWidth;
-      res.classList.add('visivel');
-    }
-
     function mostrarMensagem(msg) {
-      mostrarCard(
-        '<p style="color:#aab4cf; font-size:14.5px; margin:0;">' +
-          LenteAuditoria.esc(msg) +
-        '</p>'
-      );
+      mostrarHtml('<p style="color:#aab4cf; font-size:14.5px; margin:0;">' + LenteAuditoria.esc(msg) + '</p>');
     }
-
-    document.getElementById('lenteForm').addEventListener('submit', async function (ev) {
-      ev.preventDefault();
-      var termo = document.getElementById('lenteInput').value.trim();
-      var res = document.getElementById('lenteResult');
-
-      if (!termo) { mostrarIlustrativo(); res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
-
-      mostrarMensagem('Consultando…');
-      res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-      // Anônimo por desenho: a abertura não tem sessão, então circulação
-      // autenticada nunca entra — só os endpoints /public/* respondem aqui.
-      var resultado = await LenteAuditoria.consultar(termo, {});
-      if (resultado.achou) {
-        mostrarCard(LenteAuditoria.cartaoHtml(resultado));
-      } else {
-        mostrarMensagem(LenteAuditoria.mensagemDeVazio(termo, {}));
+    function consultarTermo(termo) {
+      if (!termo) {
+        resEl.innerHTML = originalHtml;
+        resEl.classList.add('visivel');
+        return;
       }
+      mostrarMensagem('Consultando…');
+      LenteAuditoria.consultar(termo, {}).then(function (resultado) {
+        if (resultado.achou) mostrarHtml(LenteAuditoria.cartaoHtml(resultado));
+        else mostrarMensagem(LenteAuditoria.mensagemDeVazio(termo, {}));
+      });
+    }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      consultarTermo(input.value.trim());
     });
   })();
 
-  // Trilho fixo e harmonizado: cada estação exibe o objeto cuja história
-  // culmina nela. Consultório: Pedido de Exame. Carteira Cidadã: Encaminhamento.
-  // Farmácia: Receita. Cuidado Entregue: Laudo. O objeto muda. O trilho, não.
-  //
-  // RELÓGIO ÚNICO (parecer de engenharia, 30/08): antes, a posição do card era
-  // animada por CSS (@keyframes) enquanto pontos e troca de objeto eram pintados
-  // por JS com uma tabela de milissegundos — dois relógios que só batiam por
-  // disciplina do autor. Agora a tabela `quadros` é o único dono do tempo e do
-  // espaço: posição do card, sinais verdes e troca de objeto derivam dela, no
-  // mesmo rAF. Bônus: sem JS, tudo parado na estação 1, do card ao rótulo.
+  // Trilho do hero: relógio único (posição do card, sinais, objeto e custódia no mesmo rAF).
   (function () {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var objetos = [
-      { tipo: 'Pedido de exame', estado: 'emitido',     l2: 'Exames',    v2: '2 solicitados', l3: 'Validade', v3: '90 dias' },
-      { tipo: 'Encaminhamento',  estado: 'emitido',     l2: 'Destino',   v2: 'especialista',  l3: 'Retorno',  v3: 'contrarref.' },
-      { tipo: 'Receita digital', estado: 'em_custodia', l2: 'Itens',     v2: '3 prescritos',  l3: 'Validade', v3: '30 dias' },
-      { tipo: 'Laudo',           estado: 'liberado',    l2: 'Resultado', v2: 'disponível',    l3: 'Ciência',  v3: 'ao abrir' }
+      { tipo: 'Pedido de exame', estado: 'emitido',     l2: 'Exames',    v2: '2 solicitados', l3: 'Validade', v3: '90 dias', posse: 'Com o prescritor', cidadao: false },
+      { tipo: 'Encaminhamento',  estado: 'emitido',     l2: 'Destino',   v2: 'especialista',  l3: 'Retorno',  v3: 'contrarref.', posse: 'Cidadão · titular', cidadao: true },
+      { tipo: 'Receita digital', estado: 'em_custodia', l2: 'Itens',     v2: '3 prescritos',  l3: 'Validade', v3: '30 dias', posse: 'Com a farmácia (dispensador)', cidadao: false },
+      { tipo: 'Laudo',           estado: 'liberado',    l2: 'Resultado', v2: 'disponível',    l3: 'Ciência',  v3: 'ao abrir', posse: 'Com o cidadão', cidadao: true }
     ];
     var dots = document.querySelectorAll('#railDots .rail-dot');
     var card = document.getElementById('objetoCard');
     var rail = document.querySelector('.objeto-rail');
     var els = {
-      tipo: document.getElementById('objTipo'),
-      estado: document.getElementById('objEstado'),
+      tipo: document.getElementById('objTipo'), estado: document.getElementById('objEstado'),
       l2: document.getElementById('objL2'), v2: document.getElementById('objV2'),
-      l3: document.getElementById('objL3'), v3: document.getElementById('objV3')
+      l3: document.getElementById('objL3'), v3: document.getElementById('objV3'),
+      posse: document.getElementById('objPosse'), posseBox: document.getElementById('objPosseBox')
     };
     var VIAGEM = 16000;
-    // [percentual do ciclo, posição do card em % do trilho].
-    // Editar aqui muda tudo junto: card, sinais e troca de objeto.
     var quadros = [
       [0, 16], [16, 16],
       [27, 38.66], [41, 38.66],
@@ -959,9 +1630,7 @@
       [77, 84], [91, 84],
       [100, 16]
     ];
-    // Chegadas às estações: derivadas da mesma tabela (fim de cada trecho de viagem).
-    var chegadas = [quadros[0], quadros[2], quadros[4], quadros[6]]
-      .map(function (q) { return q[0] / 100 * VIAGEM; });
+    var chegadas = [quadros[0], quadros[2], quadros[4], quadros[6]].map(function (q) { return q[0] / 100 * VIAGEM; });
     function easeInOut(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
     function posicaoPct(pct) {
       for (var i = 0; i < quadros.length - 1; i++) {
@@ -973,7 +1642,6 @@
       }
       return quadros[0][1];
     }
-    // Pausa fora da tela ou com aba oculta: o relógio não gasta à toa.
     var naTela = true;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { naTela = es[0].isIntersecting; }, { threshold: 0.05 })
@@ -981,16 +1649,21 @@
     }
     function ativo() { return naTela && !document.hidden; }
     var atual = 0;
+    function aplicaPosicao(t) {
+      var railW = rail.clientWidth;
+      var meio = card.offsetWidth / 2;
+      var alvo = posicaoPct(t / VIAGEM * 100) / 100 * railW;
+      if (alvo < meio + 3) alvo = meio + 3;
+      if (alvo > railW - meio - 3) alvo = railW - meio - 3;
+      card.style.left = alvo + 'px';
+    }
+    window.addEventListener('resize', function () {
+      aplicaPosicao(performance.now() % VIAGEM);
+    }, { passive: true });
     function pinta() {
       if (ativo()) {
         var t = performance.now() % VIAGEM;
-        // Posição do card, em px, nunca deixando o card sair do trilho (320px real).
-        var railW = rail.clientWidth;
-        var meio = card.offsetWidth / 2;
-        var alvo = posicaoPct(t / VIAGEM * 100) / 100 * railW;
-        if (alvo < meio) alvo = meio;
-        if (alvo > railW - meio) alvo = railW - meio;
-        card.style.left = alvo + 'px';
+        aplicaPosicao(t);
         var alcancadas = 1;
         chegadas.forEach(function (m, idx) { if (t >= m) alcancadas = idx + 1; });
         dots.forEach(function (d, idx) { d.classList.toggle('done', idx < alcancadas); });
@@ -1003,6 +1676,8 @@
           els.estado.textContent = o.estado;
           els.l2.textContent = o.l2; els.v2.textContent = o.v2;
           els.l3.textContent = o.l3; els.v3.textContent = o.v3;
+          els.posse.textContent = o.posse;
+          els.posseBox.classList.toggle('posse-cidadao', o.cidadao);
           card.classList.remove('trocando');
           void card.offsetWidth;
           card.classList.add('trocando');
@@ -1013,23 +1688,116 @@
     requestAnimationFrame(pinta);
   })();
 
-  // Reveals estilo Apple: as seções aparecem ao entrar na tela, da Jornada em diante.
-  // Camada extra: sem JS ou com movimento reduzido, todo o conteúdo nasce visível.
+  // Diagrama de federação: alternância Hoje / Rumo + detalhe por nó.
+  (function () {
+    var btnInst = document.getElementById('btnModoInstancia');
+    var btnFed = document.getElementById('btnModoFederado');
+    var gInst = document.getElementById('svgModoInstancia');
+    var gFed = document.getElementById('svgModoFederado');
+    var caption = document.getElementById('modoCaption');
+    var detail = document.getElementById('nodeDetail');
+    var mobInst = document.getElementById('mobGrupoInstancia');
+    var mobFed = document.getElementById('mobGrupoFederado');
+    var mobCon = document.querySelector('#diagramaMobile .mob-conector');
+    var modo = 'instancia';
+
+    var textosModo = {
+      instancia: '<strong>O que já roda hoje:</strong> uma instância pública com várias instituições na mesma instalação, na Magalu Cloud. O banco garante uma única posse ativa por objeto e preserva todos os eventos do ledger.',
+      federado: '<strong>Para onde o protocolo aponta:</strong> cada instituição ou rede podendo hospedar sua própria instância em software livre, sem dono único do trilho. A licença AGPL já permite instalar hoje. A troca automática de objetos entre nós independentes é o próximo degrau de engenharia. Falta também definir quem governa a entrada de cada instância.'
+    };
+    var detalhes = {
+      hospital: '<b>Consultório / Hospital (prescritor)</b>Emite objetos sanitários, deriva correções e renovações, recebe devoluções por erro e fecha o ciclo da contrarreferência. Só atua sobre o que emitiu ou o que voltou para a sua guarda.',
+      laboratorio: '<b>Clínica / Laboratório (prestador_exame)</b>Recebe a custódia do pedido quando o cidadão entrega, executa a coleta e produz o laudo. Libera o resultado para o cidadão, e o fecho do pedido segue a regra de ciência do protocolo.',
+      farmacia: '<b>Farmácia (dispensador)</b>Recebe a custódia quando o cidadão apresenta a receita e registra a dispensação total ou parcial dentro do limite prescrito. O item que ficou de fora segue disponível para outra tentativa.',
+      cidadania: '<b>Cidadão titular</b>Recebe a posse na emissão digital e entrega o objeto onde precisa para o cuidado acontecer. A consulta pública mostra só existência e estado, e o conteúdo clínico fica protegido.',
+      infra: '<b>Ledger e custódia no banco</b>O banco impede edição e exclusão dos eventos e garante uma única custódia ativa por objeto. A regra vale para qualquer tela.'
+    };
+
+    function setModo(novo) {
+      modo = novo;
+      var inst = modo === 'instancia';
+      btnInst.setAttribute('aria-pressed', String(inst));
+      btnFed.setAttribute('aria-pressed', String(!inst));
+      gInst.setAttribute('visibility', inst ? 'visible' : 'hidden');
+      gFed.setAttribute('visibility', inst ? 'hidden' : 'visible');
+      mobInst.hidden = !inst;
+      mobFed.hidden = inst;
+      mobCon.textContent = inst
+        ? 'O titular entrega e recebe nas instituições abaixo'
+        : 'Cada nó tem banco próprio. O titular leva o objeto entre eles';
+      caption.innerHTML = textosModo[modo];
+      // O nó "infra" só existe no modo Hoje: ao trocar para Rumo, seleciona o hospital.
+      var ativoSel = document.querySelector('#diagramaMobile .selecionado') || document.querySelector('#diagramaFederacao .svg-node.selecionado');
+      if (!inst && ativoSel && ativoSel.getAttribute('data-node') === 'infra') {
+        escolherNode('hospital');
+      }
+    }
+    document.querySelectorAll('#diagramaMobile [data-node]').forEach(function (n) {
+      n.setAttribute('aria-pressed', n.getAttribute('data-node') === 'hospital' ? 'true' : 'false');
+    });
+    btnInst.addEventListener('click', function () { setModo('instancia'); });
+    btnFed.addEventListener('click', function () { setModo('federado'); });
+
+    var diagramaCard = document.querySelector('#federacao .diagrama-card');
+    function escolherNode(key) {
+      document.querySelectorAll('#diagramaFederacao .svg-node, #diagramaMobile [data-node]').forEach(function (n) {
+        var match = n.getAttribute('data-node') === key;
+        n.classList.toggle('selecionado', match);
+        if (n.tagName.toLowerCase() === 'button') {
+          n.setAttribute('aria-pressed', match ? 'true' : 'false');
+        }
+      });
+      detail.innerHTML = detalhes[key] || detalhes.cidadania;
+    }
+    diagramaCard.addEventListener('click', function (ev) {
+      var node = ev.target.closest('[data-node]');
+      if (node) escolherNode(node.getAttribute('data-node'));
+    });
+    diagramaCard.addEventListener('keydown', function (ev) {
+      var node = ev.target.closest('g.svg-node[data-node]');
+      if (node && (ev.key === 'Enter' || ev.key === ' ')) {
+        ev.preventDefault();
+        escolherNode(node.getAttribute('data-node'));
+      }
+    });
+  })();
+
+  // Abas das três circulações (com navegação por teclado).
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.circ-tab'));
+    function ativar(tab) {
+      tabs.forEach(function (t) {
+        var sel = t === tab;
+        t.setAttribute('aria-selected', String(sel));
+        t.tabIndex = sel ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !sel;
+      });
+    }
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () { ativar(tab); });
+      tab.addEventListener('keydown', function (ev) {
+        var novo = null;
+        if (ev.key === 'ArrowRight') novo = tabs[(idx + 1) % tabs.length];
+        else if (ev.key === 'ArrowLeft') novo = tabs[(idx - 1 + tabs.length) % tabs.length];
+        else if (ev.key === 'Home') novo = tabs[0];
+        else if (ev.key === 'End') novo = tabs[tabs.length - 1];
+        if (novo) { ev.preventDefault(); ativar(novo); novo.focus(); }
+      });
+    });
+  })();
+
+  // Reveals suaves (camada extra; conteúdo nasce visível sem JS).
   (function () {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!('IntersectionObserver' in window)) return;
     document.body.classList.add('js-reveal');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.add('visivel');
-          io.unobserve(e.target);
-        }
+        if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); }
       });
-    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
   })();
 </script>
-
 </body>
 </html>
