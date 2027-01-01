@@ -101,7 +101,7 @@ Entrada: `codigo_cid` (a indicação) e `principio_ativo` (o fármaco escolhido)
                 → VERDE  (proveniência da regra que casou)
 
 5.  Amarelo — condição exaustiva, fármaco ausente da lista:
-        → AMARELO (proveniência da condição; "fora do protocolo — confira")
+        → AMARELO (proveniência da condição; "fora da lista validada — confira")
 ```
 
 O **portão da exaustividade vir antes do verde** é a decisão de desenho mais
@@ -239,7 +239,7 @@ passo 2:  ativo_recebido="Oxalato de Escitalopram"; ativo_canônico="escitalopra
 passo 3:  "I10" ∈ cids_exaustivos ✔  → cid_casado="I10", condicao_exaustiva=true
 passo 4:  ("I10.0","escitalopram")✘  e  ("I10","escitalopram")✘
 passo 5:  → AMARELO   ·   causa=ausente_lista_exaustiva
-regra:    "I10 tem lista exaustiva e escitalopram NÃO consta nela → fora do protocolo"
+regra:    "I10 tem lista exaustiva e escitalopram NÃO consta nela → fora da lista validada (confira)"
 prov:     proveniência da CONDIÇÃO (Hipertensão arterial)
 ```
 
@@ -299,7 +299,7 @@ Não há nenhum passo que dependa de estado oculto, aleatoriedade ou modelo. O C
 
 - **Não é contraindicação (🔴).** A v1 só confere coerência fármaco↔CID. Interação,
   alergia e contraindicação (drug–disease) são **Fase 2**, com base própria. O 🟡
-  diz “fora do protocolo / confira”, **não** “perigoso”.
+  diz “fora da lista validada / confira”, **não** “perigoso”.
 - **Não julga dose, via, posologia.** Só o princípio ativo contra a indicação.
 - **Não recomenda.** Nunca sugere fármaco a partir do CID (decisão de desenho).
 - **Cobertura ≠ exaustividade declarada.** Só I10 é exaustiva hoje; nas demais o

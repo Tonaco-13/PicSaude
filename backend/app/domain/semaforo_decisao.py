@@ -256,7 +256,7 @@ def avaliar_semaforo(
 
     Regras (Fase 1 — sem 🔴):
       1. (CID, ativo) aprovado            → 🟢
-      2. CID exaustivo, ativo não consta  → 🟡 (fora do protocolo — confira)
+      2. CID exaustivo, ativo não consta  → 🟡 (fora da lista validada — confira)
       3. caso contrário (não exaustivo)   → neutro (sem julgamento, sem ponto)
     """
     cond_prov = cond_prov or {}
@@ -316,14 +316,14 @@ def avaliar_semaforo(
     prov = cond_prov.get(cid_exaustivo)
     return Avaliacao(
         SINAL_AMARELO,
-        "fármaco fora do protocolo desta condição — confira",
+        "fármaco fora da lista validada desta condição — confira",
         prov.condicao if prov else None,
         cid_recebido=codigo_cid, ativo_recebido=principio_ativo,
         cid_avaliado=cid_k0, cid_casado=cid_exaustivo, ativo_canonico=ativo_k,
         exaustiva=True, causa=CAUSA_AMARELO, proveniencia=prov,
         regra=(
             f"{cid_exaustivo} tem lista exaustiva e {ativo_k} NÃO consta nela "
-            f"→ fora do protocolo (confira)"
+            f"→ fora da lista validada (confira)"
         ),
     )
 

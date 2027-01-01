@@ -180,10 +180,10 @@ def test_verde_apesar_do_sal_no_nome():
     assert _av("I10", "Losartana Potássica").sinal == SINAL_VERDE
 
 
-def test_amarelo_fora_do_protocolo_em_condicao_exaustiva():
+def test_amarelo_fora_da_lista_validada_em_condicao_exaustiva():
     a = _av("I10", "amoxicilina")
     assert a.sinal == SINAL_AMARELO
-    assert "fora do protocolo" in a.motivo
+    assert "fora da lista validada" in a.motivo
 
 
 # --- LEI DA EXAUSTIVIDADE: condição não-exaustiva → neutro (sem 🟢 nem 🟡) ---
@@ -228,7 +228,7 @@ def test_condicao_semente_silenciosa_e_exaustiva_acende():
     assert avaliar("F32", "fluoxetina").sinal == SINAL_VERDE     # assinou 02/09 → acende
     assert avaliar("I10", "losartana").sinal == SINAL_VERDE      # exaustiva → acende
     assert avaliar("I10", "captopril").sinal == SINAL_VERDE      # antes ausente, agora 🟢
-    assert avaliar("I10", "amoxicilina").sinal == SINAL_AMARELO  # fora do protocolo
+    assert avaliar("I10", "amoxicilina").sinal == SINAL_AMARELO  # fora da lista validada
 
 
 def test_condicao_marcada_exaustiva_acende(tmp_path):
@@ -355,7 +355,7 @@ def test_ficha_verde_carrega_proveniencia_completa():
 
 
 def test_ficha_amarelo_marca_exaustiva_e_regra():
-    """🟡 explica POR QUE é fora do protocolo: condição exaustiva + ativo ausente."""
+    """🟡 explica POR QUE está fora da lista validada: condição exaustiva + ativo ausente."""
     a = _av("I10", "amoxicilina")
     assert a.sinal == SINAL_AMARELO
     assert a.causa == CAUSA_AMARELO
