@@ -20,6 +20,7 @@
 | A2 | Disciplina de entrada numérica (ticket da Júlia) | `local-extension` | ✔️ PR #219 (`536b7fc`) |
 | A3 | Pílula "Exames 0" na carteira com a aba cheia | `module` | ✔️ #221 (`e96b697`, 29/08) |
 | A4 | `GET /dispensadores/busca` devolve 500 na demo | `module` | 🔴 aberto (anotado 28/12, achado do PR #285) |
+| A5 | A receita não guarda os nomes do momento da emissão | `core` | 🔴 aberto, decisão do Arquiteto (anotado 02/01/2027) |
 
 ### A1 — "Enviar à bancada" morre em silêncio
 
@@ -155,6 +156,26 @@ existir. Guarda sugerida: um teste que chame `/dispensadores/busca` com o
 snapshot demo. A varredura de `deploy/magalu/ci/testar-stack.sh` só imprime a
 rota como "pré-existente, fora do escopo". Não reprova nem acusa quando a rota
 volta a funcionar, então não serve de guarda.
+
+### A5 — A receita não guarda os nomes do momento da emissão
+
+**Risco futuro:** nenhuma rota do app muda nomes no cadastro hoje (só o
+`seed_demo.py`, com valor fixo). No dia em que uma mudar (casamento, correção,
+nome social), o hash das receitas já emitidas quebra: `/documento` volta `integro: false` e `/validacao` avisa que o conteúdo "pode
+ter sido alterado após emissão", sem que ninguém tenha mexido na receita.
+
+**Causa:** `prescricoes` só guarda `prescritor_id` e `paciente_id`. O hash leva
+os nomes, e a conferência os lê do cadastro de hoje. A correção de 02/01/2027
+fez a emissão e a conferência lerem o mesmo nome, mas não congela o nome.
+
+**Pendência para o Arquiteto:** guardar na receita os nomes do momento da
+emissão (snapshot, na linha do R4, CLAUDE.md §2a). Pede migração e decisão sobre
+as receitas antigas, por isso ficou fora daquela correção.
+
+**Para decidir junto:** quando o nome digitado difere do cadastro, ele é
+descartado em silêncio e o documento sai com o nome do cadastro. Inclui o caso
+em que o cidadão entrou por código antes da primeira receita: o cadastro dele
+nasce com o nome literal "PACIENTE" (`auth.py`, `login.py`), e nada o atualiza.
 
 ---
 
