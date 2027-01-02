@@ -18,7 +18,7 @@ from app.database_tx import get_tx
 from app.domain.auditoria_decisao import TIPO_EVENTO_DECISAO, montar_trilha_decisao
 from app.domain.cid import consultar_catalogo_cid, validar_codigo_cid_schema
 from app.domain.cofre_pfx import decifrar_pfx
-from app.domain.documento_canonico import montar_documento, montar_documento_de_conn
+from app.domain.documento_canonico import conferir_integridade_de_conn, montar_documento
 from app.domain.ledger import registrar_evento_ledger
 from app.domain.pdf_assinatura import (
     MetadataAssinatura,
@@ -344,9 +344,10 @@ def criar_prescricao(payload: PrescricaoIn, usuario=Depends(require_role("prescr
             """,
             (cpf, nome, agora, agora),
         )
-        paciente_id = conn.execute(
-            "SELECT id FROM pacientes WHERE cpf = ?", (cpf,)
-        ).fetchone()["id"]
+        paciente = conn.execute(
+            "SELECT id, nome FROM pacientes WHERE cpf = ?", (cpf,)
+        ).fetchone()
+        paciente_id = paciente["id"]
         # Ticket 63: paciente_existia determina se há carteira digital prévia
 
         # ------------------------------------------------------------------
@@ -410,6 +411,9 @@ def criar_prescricao(payload: PrescricaoIn, usuario=Depends(require_role("prescr
 
         # ------------------------------------------------------------------
         # 6. Gerar documento canônico e armazenar hash de integridade
+        #    Os nomes são os GRAVADOS no cadastro, normalizados: é o que
+        #    `conferir_integridade` lê depois. O nome digitado não serve, porque
+        #    não é guardado quando o CPF já existe, e o hash nunca fecharia.
         # ------------------------------------------------------------------
         doc_result = montar_documento(
             protocolo       = protocolo,
@@ -417,9 +421,9 @@ def criar_prescricao(payload: PrescricaoIn, usuario=Depends(require_role("prescr
             tipo_emissao    = payload.tipo_emissao,
             assinatura_modo = payload.assinatura_modo,
             cns_prescritor  = cns,
-            nome_prescritor = nome_prescritor_final,
+            nome_prescritor = normalize_nome(nome_prescritor_final),
             cpf_paciente    = cpf,
-            nome_paciente   = nome,
+            nome_paciente   = normalize_nome(paciente["nome"]),
             itens           = payload.itens,
         )
         conn.execute(
@@ -966,19 +970,17 @@ def get_documento(protocolo: str, usuario=Depends(require_role("prescritor", "ad
                 },
             )
 
-        resultado = montar_documento_de_conn(conn, protocolo)
-        if resultado is None:
+        conferencia = conferir_integridade_de_conn(conn, protocolo)
+        if conferencia is None:
             raise HTTPException(status_code=404, detail=f"Prescrição '{protocolo}' não encontrada.")
-
-        doc_result, hash_armazenado = resultado
 
         return {
             "protocolo": protocolo,
-            "documento": doc_result.documento,
-            "serializado": doc_result.serializado,
-            "hash_recomputado": doc_result.hash_sha256,
-            "hash_armazenado": hash_armazenado,
-            "integro": doc_result.hash_sha256 == hash_armazenado,
+            "documento": conferencia.resultado.documento,
+            "serializado": conferencia.resultado.serializado,
+            "hash_recomputado": conferencia.resultado.hash_sha256,
+            "hash_armazenado": conferencia.hash_armazenado,
+            "integro": conferencia.integro,
         }
 
 

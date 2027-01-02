@@ -151,21 +151,75 @@ def montar_documento(
 
 
 # ---------------------------------------------------------------------------
-# Reconstrução do documento a partir do banco (GET /documento)
+# Conferência de integridade — fonte única de /documento e /validacao
 # ---------------------------------------------------------------------------
 
-def montar_documento_de_conn(conn, protocolo: str) -> Optional[DocumentoCanonicoResult]:
+@dataclass(frozen=True)
+class ConferenciaIntegridade:
     """
-    Reconstrói o documento canônico consultando o banco.
-    Retorna None se o protocolo não existir.
+    resultado        documento na forma que fechou o hash; se nenhuma fechou,
+                     na forma atual
+    hash_armazenado  prescricoes.assinatura_hash (nunca regravado)
+    integro          True se alguma das formas aceitas reproduz o hash
+    """
+    resultado:       DocumentoCanonicoResult
+    hash_armazenado: Optional[str]
+    integro:         bool
 
-    Usado por GET /prescricoes/{protocolo}/documento para:
-      - Inspecionar o conteúdo que foi (ou será) assinado.
-      - Verificar integridade: re-calcular hash e comparar com assinatura_hash.
+
+def conferir_integridade(row, itens) -> ConferenciaIntegridade:
+    """
+    Recalcula o hash da receita a partir do banco e compara com o armazenado.
+
+    `row` traz os campos de `prescricoes` e os nomes de `prescritores` e
+    `pacientes`; `itens`, as linhas de `prescricao_itens` em ordem de id.
+
+    São aceitas duas formas do nome do prescritor, e só elas:
+
+      1. atual  — `normalize_nome` do cadastro, a que a emissão usa;
+      2. antiga — o nome exatamente como está no cadastro. Até 02/01/2027 a
+         emissão o hasheava sem normalizar, e o hash de receita emitida não se
+         regrava (CLAUDE.md §1).
+
+    As duas só diferem em caixa e espaços: outro nome reprova em ambas. O nome
+    do paciente tem uma forma só (a normalizada, TICKET-J.2): a emissão antiga
+    hasheava o nome DIGITADO, que não foi guardado, então a receita antiga em
+    que ele diferia do cadastro não é distinguível de uma adulteração.
+    """
+    def _montar(nome_prescritor: str) -> DocumentoCanonicoResult:
+        return montar_documento(
+            protocolo       = row["protocolo"],
+            data_emissao    = row["data_emissao"],
+            tipo_emissao    = row["tipo_emissao"],
+            assinatura_modo = row["assinatura_modo"],
+            cns_prescritor  = row["cns_prescritor"],
+            nome_prescritor = nome_prescritor,
+            cpf_paciente    = row["cpf_paciente"],
+            nome_paciente   = normalize_nome(row["nome_paciente"]),
+            itens           = [dict(item) for item in itens],
+        )
+
+    hash_armazenado = row["assinatura_hash"]
+    atual = _montar(normalize_nome(row["nome_prescritor"]))
+    if atual.hash_sha256 == hash_armazenado:
+        return ConferenciaIntegridade(atual, hash_armazenado, True)
+
+    antiga = _montar(row["nome_prescritor"])
+    if antiga.hash_sha256 == hash_armazenado:
+        return ConferenciaIntegridade(antiga, hash_armazenado, True)
+
+    return ConferenciaIntegridade(atual, hash_armazenado, False)
+
+
+def conferir_integridade_de_conn(conn, protocolo: str) -> Optional[ConferenciaIntegridade]:
+    """
+    Carrega a receita do banco e confere a integridade (GET /documento).
+    Retorna None se o protocolo não existir.
     """
     row = conn.execute(
         """
         SELECT
+            p.id,
             p.protocolo,
             p.data_emissao,
             p.tipo_emissao,
@@ -186,43 +240,17 @@ def montar_documento_de_conn(conn, protocolo: str) -> Optional[DocumentoCanonico
     if not row:
         return None
 
-    itens_rows = conn.execute(
+    itens = conn.execute(
         """
         SELECT nome_medicamento, concentracao, quantidade, unidade_quantidade, posologia
           FROM prescricao_itens
-         WHERE prescricao_id = (SELECT id FROM prescricoes WHERE protocolo = ?)
+         WHERE prescricao_id = ?
          ORDER BY id
         """,
-        (protocolo,),
+        (row["id"],),
     ).fetchall()
 
-    itens_dicts = [dict(r) for r in itens_rows]
-
-    # TICKET-J.2 (core) — a EMISSÃO hasheia `normalize_nome(payload.nome_*)`
-    # (maiúsculas, espaços colapsados), mas NÃO reescreve a linha do paciente
-    # quando ela já existe: resolve por CPF e reaproveita o nome que estiver lá.
-    # Um paciente semeado como "João Demo da Silva" fazia a reconstrução ler
-    # Title Case e o hash NUNCA casar — `integro: false` em receita recém-emitida,
-    # e a `/validacao` acusando adulteração que não houve.
-    #
-    # Normalizar aqui é restaurar a simetria: a caixa do nome nunca fez parte do
-    # que o hash promete (a emissão já a descartava). Não afrouxa a verificação —
-    # trocar o nome por OUTRO segue quebrando o hash, que é o que ela existe para
-    # detectar. `normalize_nome` é idempotente, então documentos cujo nome já
-    # estava em maiúsculas continuam com o mesmo hash.
-    resultado = montar_documento(
-        protocolo       = row["protocolo"],
-        data_emissao    = row["data_emissao"],
-        tipo_emissao    = row["tipo_emissao"],
-        assinatura_modo = row["assinatura_modo"],
-        cns_prescritor  = row["cns_prescritor"],
-        nome_prescritor = normalize_nome(row["nome_prescritor"]),
-        cpf_paciente    = row["cpf_paciente"],
-        nome_paciente   = normalize_nome(row["nome_paciente"]),
-        itens           = itens_dicts,
-    )
-
-    return resultado, row["assinatura_hash"]
+    return conferir_integridade(row, itens)
 
 
 # ---------------------------------------------------------------------------
